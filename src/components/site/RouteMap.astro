@@ -43,7 +43,7 @@ const shield = (x: number, y: number, text: string) => ({ x, y, text });
     </ol>
     <p>{SHOP.hours[lang]}{hi ? '। पूरे हमीरपुर ज़िले में सामान पहुंचाते हैं, भाड़ा अलग।' : '. We deliver across Hamirpur district for a charge.'}</p>
     <p><a class="rated" href="#reviews"><span aria-hidden="true">★</span> {hi ? `गूगल पर ${GOOGLE.rating}, ${GOOGLE.count} रिव्यू` : `${GOOGLE.rating} on Google, ${GOOGLE.count} reviews`}</a></p>
-    <p class="go"><a class="ask" href={SHOP.map}>{hi ? 'गूगल मैप पर रास्ता' : 'Open in Google Maps'}</a><a class="more" href={'tel:' + SHOP.phone}>{hi ? `फ़ोन ${SHOP.phoneShown}` : `Call ${SHOP.phoneShown}`}</a></p>
+    <p class="go"><a class="ask" href={SHOP.map}>{hi ? 'गूगल मैप पर रास्ता' : 'Open in Google Maps'}</a><a class="more" href={'tel:' + SHOP.call}>{hi ? `फ़ोन ${SHOP.callShown}` : `Call ${SHOP.callShown}`}</a></p>
   </div>
 </section>
 <script>

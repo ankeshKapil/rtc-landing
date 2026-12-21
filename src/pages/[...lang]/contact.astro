@@ -8,9 +8,9 @@ const hi = lang === 'hi';
 ---
 <Layout lang={lang} page="contact" bodyClass="plain" crumb={hi ? 'दुकान पर आएं' : 'Visit us'}
   title={hi ? 'पता, समय और WhatsApp | रूप ट्रेडिंग कंपनी, हमीरपुर' : 'Address, hours and WhatsApp | Roop Trading Company, Hamirpur'}
-  description={hi ? 'रूप ट्रेडिंग कंपनी, चौकी जमवालां, SH-39, हमीरपुर, हिमाचल 177020। रोज़ सुबह 9 से शाम 7 बजे। WhatsApp 70186 57685।' : 'Roop Trading Company, Chowki Jamwalan, SH-39, Hamirpur, Himachal Pradesh 177020. Open daily 9 am to 7 pm. WhatsApp 70186 57685.'}>
+  description={hi ? `रूप ट्रेडिंग कंपनी, चौकी जमवालां, SH-39, हमीरपुर, हिमाचल 177020। रोज़ सुबह 9 से शाम 7 बजे। फ़ोन ${SHOP.callShown}, WhatsApp ${SHOP.chatShown}।` : `Roop Trading Company, Chowki Jamwalan, SH-39, Hamirpur, Himachal Pradesh 177020. Open daily 9 am to 7 pm. Call ${SHOP.callShown}, WhatsApp ${SHOP.chatShown}.`}>
   <div class="page-head wrap"><h1>{hi ? 'दुकान पर आएं, या WhatsApp करें' : 'Visit the shop, or send a WhatsApp'}</h1>
-    <p class="go"><a class="ask" href={whatsapp(hi ? 'नमस्ते' : 'Hello')}>WhatsApp {SHOP.phoneShown}</a><a class="more" href={SHOP.map}>{hi ? 'गूगल मैप पर रास्ता' : 'Directions on Google Maps'}</a></p></div>
+    <p class="go"><a class="ask" href={whatsapp(hi ? 'नमस्ते' : 'Hello')}>WhatsApp {SHOP.chatShown}</a><a class="more" href={'tel:' + SHOP.call}>{hi ? 'फ़ोन' : 'Call'} {SHOP.callShown}</a><a class="more" href={SHOP.map}>{hi ? 'गूगल मैप पर रास्ता' : 'Directions on Google Maps'}</a></p></div>
   <dl class="facts wrap">
     <div><dt>{hi ? 'पता' : 'Address'}</dt><dd><address>{SHOP.address[lang]}</address></dd></div>
     <div><dt>{hi ? 'समय' : 'Hours'}</dt><dd>{SHOP.hours[lang]}</dd></div>

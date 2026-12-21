@@ -13,7 +13,7 @@ const { lang, page = '', title, description, crumb, twoLanguages = true, bodyCla
 const full = (path: string) => new URL(path, Astro.site).href, here = full(Astro.url.pathname), hi = lang === 'hi';
 const shop = {
   '@type': ['GroceryStore', 'HardwareStore'], '@id': full('/#shop'), name: SHOP.name, alternateName: [SHOP.nameHi, 'RTC'], url: full('/'), image: full('/og.jpg'), logo: full('/favicon.svg'),
-  telephone: SHOP.phone, email: SHOP.email, hasMap: SHOP.map, currenciesAccepted: 'INR',
+  telephone: SHOP.call, email: SHOP.email, hasMap: SHOP.map, currenciesAccepted: 'INR',
   address: { '@type': 'PostalAddress', streetAddress: 'SH-39, VPO Chowki Jamwalan', addressLocality: 'Hamirpur', addressRegion: 'Himachal Pradesh', postalCode: '177020', addressCountry: 'IN' },
   geo: { '@type': 'GeoCoordinates', latitude: SHOP.lat, longitude: SHOP.lng },
   openingHoursSpecification: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: '09:00', closes: '19:00' },
