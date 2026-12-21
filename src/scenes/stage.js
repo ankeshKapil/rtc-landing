@@ -49,7 +49,7 @@ export function makeStage({ canvas, box, sun = [6, 11, 7], size = 9, centre = [0
   function quick(what) { if (what > 1 || stale) { moving(); gl.shadowMap.needsUpdate = true; stale = false; } gl.setRenderTarget(live); gl.clear(); gl.render(scene, cam); n = 0; show(0); }
   function settle() { n++; stale = true; sampled(n); cam.setViewOffset(w, h, halton(n, 2) - .5, halton(n, 3) - .5, w, h); gl.shadowMap.needsUpdate = true; gl.setRenderTarget(shot); gl.clear(); gl.render(scene, cam); cam.clearViewOffset();
     mix2.uniforms.a.value = sum.texture; mix2.uniforms.b.value = shot.texture; mix2.uniforms.k.value = 1 / n; pass(mix2, next); [sum, next] = [next, sum]; const k = Math.min(1, Math.max(0, (n - 10) / 26)); show(k * k * (3 - 2 * k)); }
-  function tick(now) { raf = 0; if (!seen) return; const gap = now - last, dt = Math.min(.05, gap / 1000); last = now; slow += (Math.min(gap, 200) - slow) * .06;
+  function tick(now) { raf = 0; if (!seen) return; const gap = now - last, dt = Math.min(.1, gap / 1000); last = now; slow += (Math.min(gap, 200) - slow) * .06;
     if (slow > 34 && !lite) { lite = true; samples = 48; gl.setPixelRatio(Math.min(devicePixelRatio, 1.4)); fit(); } // slower phone: fewer, smaller frames
     const busy = step(dt); framed(cam, w, h); if (alive) life(clock += dt); if (busy || !n && !live.drawn) { live.drawn = true; quick(busy); raf = requestAnimationFrame(tick); } else if (n < samples) { settle(); raf = requestAnimationFrame(tick); } else if (alive && !still) { show(1); raf = requestAnimationFrame(tick); } }
   function wake() { live.drawn = false; n = 0; if (!raf && seen) { last = performance.now(); raf = requestAnimationFrame(tick); } }
@@ -66,16 +66,16 @@ export function makeStage({ canvas, box, sun = [6, 11, 7], size = 9, centre = [0
   return { lights: { key, dome, hemi }, movers, studio, get chrome() { return chrome(); }, gl, scene, cam, wake, on, shade, onStep: f => step = f, onFrame: f => framed = f, onLife: f => life = f, shown: () => shown, state: () => ({ n, samples, lite, slow }) };
 }
 
-// Camera, tapping and product buttons, shared by every scene. The animation plays by itself, once, when the scene comes into view.
-export function rig({ st, root, views, distance, hit, change = () => {}, progress, seconds = 8, look = () => {} }) {
-  const tau = Math.PI * 2, eye = [...views.none], goal = [...eye]; let sel = 'none', from = 0, prog = -1, aim = still ? 1 : 0, auto = !still;
+// Camera, tapping and product buttons, shared by every scene. The animation plays by itself, once, when the scene comes into view; a `ready` scene starts complete.
+export function rig({ st, root, views, distance, hit, change = () => {}, progress, seconds = 8, ready = still, look = () => {} }) {
+  const tau = Math.PI * 2, eye = [...views.none], goal = [...eye]; let sel = 'none', from = 0, prog = -1, aim = ready ? 1 : 0, auto = !ready;
   st.onFrame((cam) => { const r = distance(cam.aspect) * eye[2]; cam.position.set(eye[3] + Math.sin(eye[0]) * Math.sin(eye[1]) * r, eye[4] + Math.cos(eye[1]) * r, eye[5] + Math.cos(eye[0]) * Math.sin(eye[1]) * r); cam.lookAt(eye[3], eye[4], eye[5]); cam.updateMatrixWorld(); look(cam, sel); });
   function select(k) { sel = k === sel ? 'none' : k; views[sel].forEach((x, i) => goal[i] = i ? x : x + Math.round((eye[0] - x) / tau) * tau); if (sel !== 'none') { auto = false; aim = 1; } root.dispatchEvent(new CustomEvent('pick', { detail: sel })); st.wake(); }
   st.on.drag = (dx, start) => { if (start) from = goal[0]; else goal[0] = from - dx * .008; };
   st.on.tap = (ray) => { const k = hit(ray); if (k) select(k); else if (sel !== 'none') select(sel); };
   st.onStep((dt) => { let busy = 0; const k = still ? 1 : 1 - Math.exp(-dt * 5);
     if (auto) { if (!st.shown()) return 0; aim = Math.min(1, aim + dt / seconds); if (aim < 1) busy = 2; else auto = false; }
-    const p = still || auto ? aim : prog + (aim - prog) * (1 - Math.exp(-dt * 9)); if (Math.abs(p - prog) > 1e-4) { prog = Math.abs(aim - p) < .001 ? aim : p; progress(prog); busy = 2; }
+    const p = still || auto || prog < 0 ? aim : prog + (aim - prog) * (1 - Math.exp(-dt * 9)); if (Math.abs(p - prog) > 1e-4) { prog = Math.abs(aim - p) < .001 ? aim : p; progress(prog); busy = 2; }
     goal.forEach((g, i) => { const d = g - eye[i]; if (Math.abs(d) > .0006) { eye[i] += d * k; busy ||= 1; } });
     return change(sel, k) ? 2 : busy; });
   root.querySelectorAll('[data-kind]').forEach(b => b.addEventListener('click', () => select(b.dataset.kind)));
