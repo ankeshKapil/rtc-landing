@@ -4,8 +4,8 @@ export interface Place { id: string; tag: Two; name: Two; text: Two; page: strin
 const place = (id: string, page: string, tagHi: string, tagEn: string, hi: string, en: string, textHi: string, textEn: string): Place => ({ id, page, tag: { hi: tagHi, en: tagEn }, name: { hi, en }, text: { hi: textHi, en: textEn } });
 
 export const STORE_HINT: { hi: [string, string]; en: [string, string] } = {
-  hi: ['बिल का एक ही काउंटर', 'बाकी सब गोदाम हैं। किसी जगह को छूकर पास से देखें।'],
-  en: ['One counter for every bill', 'The other places are godowns. Tap one to look closer.'],
+  hi: ['बिल का एक ही काउंटर', 'किसी जगह को छूकर पास से देखें।'],
+  en: ['One counter for every bill', 'Tap a place to look closer.'],
 };
 export const STORE_ALT: Two = {
   hi: 'रूप ट्रेडिंग कंपनी का नक्शा: हमीरपुर-सुजानपुर रोड के एक तरफ़ किराना की चार दुकानें, लोडिंग की जगह, सरिया और सीमेंट का गोदाम, और सामने स्टील और पशु आहार के गोदाम',

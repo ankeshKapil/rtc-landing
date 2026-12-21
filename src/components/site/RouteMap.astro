@@ -36,11 +36,11 @@ const shield = (x: number, y: number, text: string) => ({ x, y, text });
     <figcaption>{hi ? 'सड़कें' : 'Roads'} © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, {hi ? 'पहाड़' : 'relief'} <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Tilezen, SRTM</a></figcaption>
   </figure>
   <div class="how">
-    <h2><Both lang={lang} hi="हमीरपुर से करीब 5 किमी, सुजानपुर जाते हुए बाएं हाथ पर" en="About 5 km from Hamirpur, on the left towards Sujanpur" /></h2>
+    <h2><Both lang={lang} hi="हमीरपुर से करीब 5 किमी" en="About 5 km from Hamirpur" /></h2>
     <ol>
       <li><p><Both lang={lang} hi="हमीरपुर से NH 3 पर चलें।" en="Leave Hamirpur on NH 3." /></p></li>
       <li><p><Both lang={lang} hi="सुजानपुर के लिए SH 39 पर मुड़ें।" en="Turn onto SH 39 for Sujanpur." /></p></li>
-      <li><p><Both lang={lang} hi="चौकी जमवालां में फ़ोर्स मोटर्स शोरूम के साथ ही दुकान है।" en="At Chowki Jamwalan, the shop is next to the Force Motors showroom." /></p></li>
+      <li><p><Both lang={lang} hi="चौकी जमवालां में बाएं हाथ पर, फ़ोर्स मोटर्स शोरूम के साथ ही दुकान है।" en="At Chowki Jamwalan, the shop is on the left, next to the Force Motors showroom." /></p></li>
     </ol>
     <p>{SHOP.hours[lang]}{hi ? '। पूरे हमीरपुर ज़िले में सामान पहुंचाते हैं, भाड़ा अलग।' : '. We deliver across Hamirpur district for a charge.'}</p>
     <p><a class="rated" href="#reviews"><span aria-hidden="true">★</span> {hi ? `गूगल पर ${GOOGLE.rating}, ${GOOGLE.count} रिव्यू` : `${GOOGLE.rating} on Google, ${GOOGLE.count} reviews`}</a></p>

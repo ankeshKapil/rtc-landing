@@ -30,6 +30,23 @@ const alias: Record<string, string[]> = { kirana: ['grocery', 'karyana'], 'build
     </div>
   ))}
 </section>
+<script is:inline>
+  // On phones the groups start closed, so the whole list fits on a screen or two. Without scripts everything is open.
+  (() => {
+    if (!matchMedia('(max-width: 619px)').matches) return;
+    const closed = 'onbeforematch' in window ? 'until-found' : '';
+    document.querySelectorAll('.group').forEach((group) => {
+      const name = group.querySelector('h3'), items = group.querySelector('ul'), button = document.createElement('button');
+      button.type = 'button'; button.append(...name.childNodes); name.append(button);
+      group.open = (on) => { button.setAttribute('aria-expanded', on); if (on) items.removeAttribute('hidden'); else items.setAttribute('hidden', closed); };
+      button.addEventListener('click', () => group.open(button.getAttribute('aria-expanded') !== 'true'));
+      items.addEventListener('beforematch', () => group.open(true));
+      group.open(false);
+    });
+    const linked = () => { const group = document.getElementById(location.hash.slice(1)); if (group?.open) { group.open(true); group.scrollIntoView(); } };
+    linked(); addEventListener('hashchange', linked);
+  })();
+</script>
 <script>
   // Search works in Hindi or in English letters, and forgives spelling: "sarson tel" finds सरसों का तेल.
   const SOUND: Record<string, string> = { क: 'k', ख: 'k', ग: 'g', घ: 'g', ङ: 'n', च: 'c', छ: 'c', ज: 'j', झ: 'j', ञ: 'n', ट: 't', ठ: 't', ड: 'd', ढ: 'd', ण: 'n', त: 't', थ: 't', द: 'd', ध: 'd', न: 'n', प: 'p', फ: 'f', ब: 'b', भ: 'b', म: 'm', य: '', र: 'r', ल: 'l', व: 'v', श: 's', ष: 's', स: 's', ह: '', 'ं': 'n', 'ँ': 'n' };
@@ -41,8 +58,10 @@ const alias: Record<string, string[]> = { kirana: ['grocery', 'karyana'], 'build
   if (find && input && status) {
     find.hidden = false; const hindi = document.documentElement.lang === 'hi';
     const groups = [...document.querySelectorAll<HTMLElement>('.group')].map((el) => { const name = plain(el.firstElementChild!.textContent!); return { el, items: [...el.querySelectorAll('li')].map((li) => { const text = li.textContent!; return { li, text: plain(text) + ' ' + name, sounds: words(text).map(sound) }; }) }; });
+    let searching = false;
     const show = () => {
       const asked = words(input.value); let n = 0;
+      if (searching !== asked.length > 0) { searching = !searching; groups.forEach((g) => (g.el as HTMLElement & { open?: (on: boolean) => void }).open?.(searching)); }
       for (const g of groups) { let any = false; for (const i of g.items) { const hit = asked.every((w) => { const s = sound(w); return i.text.includes(w) || (s.length > 1 && i.sounds.some((x) => x.startsWith(s))); }); i.li.hidden = !hit; if (hit) { any = true; n++; } } g.el.hidden = !any; }
       document.querySelectorAll<HTMLElement>('.category').forEach((c) => { c.hidden = !c.querySelector('.group:not([hidden])'); }); document.querySelectorAll<HTMLElement>('.jump').forEach((j) => { j.hidden = asked.length > 0; });
       status.replaceChildren(!asked.length ? '' : n ? (hindi ? `${n} मिले` : `${n} found`) : hindi ? 'सूची में नहीं मिला। ' : 'Not in the list. ');

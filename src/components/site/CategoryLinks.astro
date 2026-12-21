@@ -14,6 +14,6 @@ const cards = [...CATEGORY_PAGES.map((c) => ({ id: c.id as string, scene: c.scen
   <h2><Both lang={lang} {...title} /></h2>
   <ul style={`--n:${cards.length}`}>
     {cards.map(async (c) => { const src = posters[`../../assets/scenes/${c.scene}.webp`].default, small = await getImage({ src, width: 480, format: 'webp', quality: 70 }), big = await getImage({ src, width: 780, format: 'webp', quality: 70 });
-      return <li id={'go-' + c.id}><a href={to(lang, c.id)}><img src={small.src} srcset={`${small.src} 480w, ${big.src} 780w`} sizes="(min-width: 620px) 33vw, 100vw" width="1200" height="1000" alt="" loading="lazy" decoding="async" /><b><Both lang={lang} hi={c.name.hi} en={c.name.en} /></b><span>{c.text}</span></a></li>; })}
+      return <li id={'go-' + c.id}><a href={to(lang, c.id)}><img src={small.src} srcset={`${small.src} 480w, ${big.src} 780w`} sizes="(min-width: 620px) 33vw, 116px" width="1200" height="1000" alt="" loading="lazy" decoding="async" /><b><Both lang={lang} hi={c.name.hi} en={c.name.en} /></b><span>{c.text}</span></a></li>; })}
   </ul>
 </section>
