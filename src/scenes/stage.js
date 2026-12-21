@@ -44,15 +44,16 @@ export function makeStage({ canvas, box, sun = [6, 11, 7], size = 9, centre = [0
   const sampled = (i) => { const r = Math.sqrt(halton(i, 2)) * size * .2, a = halton(i, 3) * 6.2832; key.position.copy(S).addScaledVector(side, Math.cos(a) * r).addScaledVector(up, Math.sin(a) * r);
     const y = Math.sqrt(1 - halton(i, 5) * .9), q = Math.sqrt(1 - y * y), b = halton(i, 7) * 6.2832; dome.position.set(Math.cos(b) * q, y, Math.sin(b) * q).multiplyScalar(20).add(mid); dome.intensity = 3.1; hemi.intensity = .38; };
 
-  let lite = false, raf = 0, last = 0, seen = false, shown = false, n = 0, stale = true, slow = 0, step = () => 0, framed = () => {}, w = 4, h = 4;
+  let lite = false, raf = 0, last = 0, seen = false, shown = false, off = false, n = 0, stale = true, slow = 0, step = () => 0, framed = () => {}, w = 4, h = 4;
   // the light only has to be redone when a product moved, not when just the camera did
   function quick(what) { if (what > 1 || stale) { moving(); gl.shadowMap.needsUpdate = true; stale = false; } gl.setRenderTarget(live); gl.clear(); gl.render(scene, cam); n = 0; show(0); }
   function settle() { n++; stale = true; sampled(n); cam.setViewOffset(w, h, halton(n, 2) - .5, halton(n, 3) - .5, w, h); gl.shadowMap.needsUpdate = true; gl.setRenderTarget(shot); gl.clear(); gl.render(scene, cam); cam.clearViewOffset();
     mix2.uniforms.a.value = sum.texture; mix2.uniforms.b.value = shot.texture; mix2.uniforms.k.value = 1 / n; pass(mix2, next); [sum, next] = [next, sum]; const k = Math.min(1, Math.max(0, (n - 10) / 26)); show(k * k * (3 - 2 * k)); }
-  function tick(now) { raf = 0; if (!seen) return; const gap = now - last, dt = Math.min(.1, gap / 1000); last = now; slow += (Math.min(gap, 200) - slow) * .06;
+  function tick(now) { raf = 0; if (!seen || off) return; const gap = now - last, dt = Math.min(.1, gap / 1000); last = now; slow += (Math.min(gap, 200) - slow) * .06;
     if (slow > 34 && !lite) { lite = true; samples = 48; gl.setPixelRatio(Math.min(devicePixelRatio, 1.4)); fit(); } // slower phone: fewer, smaller frames
+    if (slow > 110) { off = true; gl.forceContextLoss(); return; } // far too slow: the page goes back to the picture
     const busy = step(dt); framed(cam, w, h); if (alive) life(clock += dt); if (busy || !n && !live.drawn) { live.drawn = true; quick(busy); raf = requestAnimationFrame(tick); } else if (n < samples) { settle(); raf = requestAnimationFrame(tick); } else if (alive && !still) { show(1); raf = requestAnimationFrame(tick); } }
-  function wake() { live.drawn = false; n = 0; if (!raf && seen) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+  function wake() { live.drawn = false; n = 0; if (!raf && seen && !off) { last = performance.now(); raf = requestAnimationFrame(tick); } }
   const fit = () => { w = box.clientWidth; h = box.clientHeight; gl.setSize(w, h, false); const r = gl.getPixelRatio(); [live, shot, sum, next].forEach(t => t.setSize(w * r, h * r)); cam.aspect = w / h; cam.updateProjectionMatrix(); wake(); }; new ResizeObserver(fit).observe(box);
   new IntersectionObserver((all) => { const e = all.at(-1), was = shown; seen = e.isIntersecting; shown = e.intersectionRatio > .4; if (seen && (!was || !raf)) wake(); }, { threshold: [.02, .45] }).observe(box);
 
