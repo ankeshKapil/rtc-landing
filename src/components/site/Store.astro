@@ -1,0 +1,38 @@
+---
+// The living store: a map model with one billing counter and the godowns. Works as a picture with names when 3D is off.
+import { getImage } from 'astro:assets';
+import type { Lang } from '../../data/products';
+import { PLACES, STORE_ALT, STORE_HINT } from '../../data/store';
+import { CATEGORY_PAGES } from '../../data/pages';
+import spots from '../../data/store-spots.json';
+import wideImg from '../../assets/scenes/store.webp';
+import tallImg from '../../assets/scenes/store-m.webp';
+import { SHOP, askAbout, to } from '../../lib/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props, hi = lang === 'hi';
+const sized = (src: ImageMetadata, sizes: number[], quality: number) => Promise.all(sizes.map((width) => getImage({ src, width, format: 'webp', quality })));
+const wide = await sized(wideImg, [840, 1260], 72), tall = await sized(tallImg, [480, 780], 66);
+const all = { label: hi ? 'सारा सामान देखें' : 'See all products', href: to(lang, 'products') };
+const list = (page: string) => { const c = CATEGORY_PAGES.find((p) => p.id === page); return c ? { label: hi ? `${c.nav.hi} की सूची` : `${c.nav.en} list`, href: to(lang, page) } : all; };
+const ask = askAbout(lang, hi ? 'सामान' : 'a product');
+const said = JSON.stringify(Object.fromEntries([['none', [...STORE_HINT[lang], ask, '', all]], ...PLACES.map((p) => [p.id, [p.name[lang], p.text[lang], ask, '', list(p.page)]])]));
+const at = (id: string) => { const [x, y] = (spots.tall as Record<string, number[]>)[id], [X, Y] = (spots.wide as Record<string, number[]>)[id]; const line = (n: number | undefined, name: string) => (n ? `;${name}:${n}` : ''); return `--x:${x}%;--y:${y}%;--X:${X}%;--Y:${Y}%${line((spots.tall as Record<string, number[]>)[id][2], '--l')}${line((spots.wide as Record<string, number[]>)[id][2], '--L')}`; };
+---
+<section class="scene store" data-scene="store" data-say={said}>
+  <div class="title"><slot /></div>
+  <div class="stage">
+    <picture>
+      <source media="(min-width: 900px)" srcset={`${wide[0].src} 840w, ${wide[1].src} 1260w`} sizes="65vw" width="840" height="800" />
+      <img class="poster" src={tall[1].src} srcset={`${tall[0].src} 480w, ${tall[1].src} 780w`} sizes="(min-width: 600px) 600px, 100vw" width="780" height="810" alt={STORE_ALT[lang]} fetchpriority="high" decoding="async" />
+    </picture>
+    <canvas aria-hidden="true"></canvas>
+    {PLACES.map((p) => <button type="button" class="tag" data-kind={p.id} data-spot={p.id} aria-pressed="false" style={at(p.id)}><span>{p.tag[lang]}</span></button>)}
+  </div>
+  <div class="panel">
+    <div class="say" aria-live="polite"><p class="what">{STORE_HINT[lang][0]}</p><p>{STORE_HINT[lang][1]}</p></div>
+    <div class="go"><a class="ask" href={SHOP.map} data-fixed>{hi ? 'दुकान का रास्ता' : 'Directions to the shop'}</a><a class="more" href={all.href}>{all.label}</a></div>
+  </div>
+</section>
+<script>
+  import '../../scenes/client.js';
+</script>

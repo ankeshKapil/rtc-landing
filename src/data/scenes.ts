@@ -60,8 +60,8 @@ export const SCENES: Record<SceneId, SceneWords> = {
   },
   cement: {
     title: { hi: 'सीमेंट और सरिया', en: 'Cement and TMT bars' }, ask: { hi: 'सीमेंट और सरिया', en: 'cement and TMT bars' },
-    alt: { hi: 'बनता हुआ लेंटर: सरिये के पिंजरे, कंक्रीट के पिलर, जाल और आधी भरी छत', en: 'A roof slab being cast: tied TMT cages, concrete pillars, and a slab left half open to show its mesh' },
-    hint: { hi: ['लेंटर के अंदर क्या होता है', 'सरिया, सीमेंट या तार को छूकर पास से देखें।'], en: ['What is inside a cast roof', 'Tap a product to see it up close.'] },
+    alt: { hi: 'बनता हुआ बड़ा हिमाचली घर: पत्थर और लकड़ी की दीवारें, लकड़ी की बालकनी, स्लेट की छत, और एक तरफ़ सरिये के पिलर और आधा भरा लेंटर', en: 'A big Himachali house being built: stone and timber walls, a wooden balcony and a slate roof, with TMT pillars and a half-cast slab at one end' },
+    hint: { hi: ['हिमाचली घर, नींव से छत तक', 'सरिया, सीमेंट या तार को छूकर देखें कि वह कहां लगता है।'], en: ['A Himachali house, from foundation to roof', 'Tap a product to see where it goes.'] },
     kinds: [
       kind('tmt', 'TMT सरिया', 'TMT bars', 'पिलर, बीम और छत के जाल में। धारियां कंक्रीट को पकड़ती हैं।', 'In the pillars, beams and roof mesh. The ribs grip the concrete.'),
       kind('bag', 'सीमेंट', 'Cement', 'PPC और OPC 43 सीमेंट।', 'PPC and OPC 43 cement, by the bag.'),

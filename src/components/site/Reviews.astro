@@ -1,0 +1,16 @@
+---
+// Real Google reviews in the customers' own words, with a way to read all of them.
+import type { Lang } from '../../data/products';
+import { GOOGLE, REVIEWS } from '../../data/reviews';
+interface Props { lang: Lang }
+const { lang } = Astro.props, hi = lang === 'hi', part = `${(Number(GOOGLE.rating) / 5) * 100}%`;
+---
+<section class="reviews" id="reviews">
+  <div class="score">
+    <h2>{hi ? 'ग्राहक क्या कहते हैं' : 'What customers say'}</h2>
+    <p class="num"><b>{GOOGLE.rating}</b><span class="stars" style={`--part:${part}`} role="img" aria-label={hi ? `5 में से ${GOOGLE.rating} सितारे` : `${GOOGLE.rating} out of 5 stars`}>★★★★★</span></p>
+    <p>{hi ? `गूगल पर ${GOOGLE.count} रिव्यू, ${GOOGLE.asOf.hi}` : `${GOOGLE.count} reviews on Google, ${GOOGLE.asOf.en}`}</p>
+    <a class="more" href={GOOGLE.link}>{hi ? 'गूगल पर सारे रिव्यू पढ़ें' : 'Read all reviews on Google'}</a>
+  </div>
+  <ul>{REVIEWS.map((r) => <li><blockquote><p lang="en">{r.said}</p>{hi && <p class="same">{r.hindi}</p>}</blockquote><p class="who" lang="en">{r.name}</p></li>)}</ul>
+</section>

@@ -3,7 +3,7 @@ import type { Lang } from '../data/products';
 export const SHOP = {
   name: 'Roop Trading Company', nameHi: 'रूप ट्रेडिंग कंपनी',
   phone: '+917018657685', phoneShown: '70186 57685', email: 'rooptrading85@gmail.com',
-  map: 'https://maps.app.goo.gl/zZKJ4EBinkXCbxQc7', lat: 31.7167971, lng: 76.5084104,
+  map: 'https://maps.app.goo.gl/A8msFzUcKAcdsMK9A', lat: 31.7167971, lng: 76.5084104,
   address: { en: 'Chowki Jamwalan, SH-39, Hamirpur, Himachal Pradesh 177020', hi: 'चौकी जमवालां, SH-39, हमीरपुर, हिमाचल प्रदेश 177020' },
   hours: { en: 'Open every day, 9 am to 7 pm', hi: 'रोज़ खुला, सुबह 9 से शाम 7 बजे तक' },
 };

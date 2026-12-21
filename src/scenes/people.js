@@ -1,0 +1,23 @@
+// People who stand, walk, sit and carry things. Each pose is meshed once and then painted per person. Sizes are in metres.
+import { Group, Mesh, Color, BufferAttribute } from 'three';
+import { still } from './stage.js';
+import { ball, limb, blend, solid } from './blob.js';
+
+const P = Math.PI, SKIN = 0x7d5038, POSE = {}, plain = () => 0xffffff, pose = (id, make) => POSE[id] ||= make();
+const tint = (g, colour) => { const p = g.attributes.position, c = new Color(), a = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) c.set(colour([p.getX(i), p.getY(i), p.getZ(i)])).toArray(a, i * 3); const o = g.clone(); o.setAttribute('color', new BufferAttribute(a, 3)); return o; };
+const torso = (carry) => pose(carry ? 'carry' : 'stand', () => solid((p) => { const q = [Math.abs(p[0]), p[1], p[2]], arm = carry ? blend(.05, limb(q, [.21, 1.42, 0], [.31, 1.3, .16], .058, .05), limb(q, [.31, 1.3, .16], [.17, 1.62, .1], .05, .042)) : blend(.05, limb(q, [.21, 1.42, 0], [.27, 1.14, -.02], .058, .048), limb(q, [.27, 1.14, -.02], [.25, .88, .08], .046, .04)); return blend(.07, limb(p, [0, .98, 0], [0, 1.36, 0], .155, .175), limb(q, [0, 1.41, 0], [.18, 1.4, 0], .085, .07), limb(p, [0, 1.45, 0], [0, 1.56, .01], .055), ball(p, [0, 1.67, .02], [.093, .125, .108]), arm); }, plain, [-.42, .76, -.26], [.42, 1.86, .3], .042));
+const legShape = () => pose('leg', () => solid((p) => blend(.05, limb(p, [0, 0, 0], [.01, -.45, .02], .088, .064), limb(p, [.01, -.45, .02], [.01, -.87, -.02], .062, .045), limb(p, [.01, -.91, -.02], [.01, -.92, .13], .046, .04)), plain, [-.16, -1.02, -.16], [.16, .14, .24], .042));
+const seatedLeg = () => pose('seated', () => solid((p) => blend(.05, limb(p, [0, 0, 0], [.02, .0, .4], .088, .068), limb(p, [.02, .0, .4], [.02, -.4, .4], .064, .045), limb(p, [.02, -.44, .4], [.02, -.45, .54], .046, .04)), plain, [-.16, -.56, -.16], [.16, .16, .66], .042));
+const dress = (shirt, trousers, carry, hat) => tint(torso(carry), (p) => hat && p[1] > 1.69 ? hat : p[1] > 1.7 || p[1] > 1.6 && p[2] < -.02 ? 0x1d1715 : p[1] > 1.5 ? SKIN : Math.abs(p[0]) > .2 && (carry ? p[2] > .17 || p[1] > 1.45 : p[1] < 1.12) ? SKIN : p[1] < 1.0 ? trousers : shirt);
+
+/** `size` is how many scene units one metre is, `floor` the height people walk at, `shadow()` makes a soft spot for under them. */
+export function people({ world, cloth, size, shadow, floor = 0, pace = 8.5 }) {
+  const S = size;
+  function person(shirt, trousers, { load, arms = !!load, seated = false, hat } = {}) { const g = new Group(), rest = dress(shirt, trousers, false, hat), raised = arms ? dress(shirt, trousers, true, hat) : rest, leg = tint(seated ? seatedLeg() : legShape(), (p) => p[1] < (seated ? -.38 : -.86) ? 0x2a2624 : trousers), legs = [-1, 1].map((s) => { const l = new Mesh(leg, cloth); l.scale.setScalar(S); l.position.set(s * .085 * S, .94 * S, 0); g.add(l); return l; }), top = new Mesh(rest, cloth); top.scale.setScalar(S); g.add(top, shadow()); if (load) { load.position.set(0, 1.86 * S, 0); g.add(load); } world.add(g); return { g, legs, top, lift: (up) => { top.geometry = up ? raised : rest; if (load) load.visible = up; } }; }
+  const far = (pts) => pts.slice(1).reduce((n, b, i) => n + Math.hypot(b[0] - pts[i][0], b[1] - pts[i][1]), 0);
+  /** Puts someone d along a path, looking the way they walk. */
+  function step(who, pts, d, back, t, go) { let i = 0, l; for (;; i++) { l = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); if (d <= l || i === pts.length - 2) break; d -= l; } const [a, b] = [pts[i], pts[i + 1]], k = Math.min(1, Math.max(0, d / l)), turn = Math.atan2(b[0] - a[0], b[1] - a[1]) + (back ? P : 0) - who.g.rotation.y; who.g.position.set(a[0] + (b[0] - a[0]) * k, floor, a[1] + (b[1] - a[1]) * k); who.g.rotation.y += (((turn + P) % (2 * P) + 2 * P) % (2 * P) - P) * (still ? 1 : .18); const w = go ? Math.sin(t * pace + who.g.id) * .5 : 0; who.legs[0].rotation.x = w; who.legs[1].rotation.x = -w; who.top.position.y = go ? Math.abs(Math.cos(t * pace + who.g.id)) * .022 * S : 0; }
+  /** Carries something along a path n times, coming back with empty hands. Returns how many are delivered. */
+  function carry(team, pts, t, start, each, n, gap = 0) { const i = Math.floor((t - start) / each), s = (t - start) / each - i, on = t >= start && i < n, go = on && s < .46, back = on && s > .52 && s < .98, len = far(pts) - gap, d = !on || s >= .98 ? 0 : go ? s / .46 * len : back ? (1 - (s - .52) / .46) * len : len; team.forEach((who, m) => { who.lift(go); step(who, pts, d + (m ? 0 : gap), !go && (s > .46 || !on), t, go || back); }); return [on ? i + (s >= .46 ? 1 : 0) : t < start ? 0 : n, go]; }
+  return { person, step, carry, far };
+}
