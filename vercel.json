@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "roop-trading.vercel.app" }],
+      "destination": "https://www.rooptrading.com/$1",
+      "permanent": true
+    }
+  ]
+}
