@@ -1,4 +1,5 @@
 ---
+import Both from '../../components/site/Both.astro';
 import Layout from '../../layouts/Layout.astro';
 import type { Lang } from '../../data/products';
 import { langPaths, SHOP, whatsapp } from '../../lib/site';
@@ -9,13 +10,13 @@ const hi = lang === 'hi';
 <Layout lang={lang} page="contact" bodyClass="plain" crumb={hi ? 'दुकान पर आएं' : 'Visit us'}
   title={hi ? 'पता, समय और WhatsApp | रूप ट्रेडिंग कंपनी, हमीरपुर' : 'Address, hours and WhatsApp | Roop Trading Company, Hamirpur'}
   description={hi ? `रूप ट्रेडिंग कंपनी, चौकी जमवालां, SH-39, हमीरपुर, हिमाचल 177020। रोज़ सुबह 9 से शाम 7 बजे। फ़ोन ${SHOP.callShown}, WhatsApp ${SHOP.chatShown}।` : `Roop Trading Company, Chowki Jamwalan, SH-39, Hamirpur, Himachal Pradesh 177020. Open daily 9 am to 7 pm. Call ${SHOP.callShown}, WhatsApp ${SHOP.chatShown}.`}>
-  <div class="page-head wrap"><h1>{hi ? 'दुकान पर आएं, या WhatsApp करें' : 'Visit the shop, or send a WhatsApp'}</h1>
+  <div class="page-head wrap"><h1><Both lang={lang} hi="दुकान पर आएं, या WhatsApp करें" en="Visit the shop, or send a WhatsApp" /></h1>
     <p class="go"><a class="ask" href={whatsapp(hi ? 'नमस्ते' : 'Hello')}>WhatsApp {SHOP.chatShown}</a><a class="more" href={'tel:' + SHOP.call}>{hi ? 'फ़ोन' : 'Call'} {SHOP.callShown}</a><a class="more" href={SHOP.map}>{hi ? 'गूगल मैप पर रास्ता' : 'Directions on Google Maps'}</a></p></div>
   <dl class="facts wrap">
-    <div><dt>{hi ? 'पता' : 'Address'}</dt><dd><address>{SHOP.address[lang]}</address></dd></div>
-    <div><dt>{hi ? 'समय' : 'Hours'}</dt><dd>{SHOP.hours[lang]}</dd></div>
-    <div><dt>{hi ? 'ईमेल' : 'Email'}</dt><dd><a href={`mailto:${SHOP.email}`}>{SHOP.email}</a></dd></div>
-    <div><dt>{hi ? 'सामान पहुंचाना' : 'Delivery'}</dt><dd>{hi ? 'पूरे हमीरपुर ज़िले में, भाड़ा अलग' : 'Across Hamirpur district, for a charge'}</dd></div>
+    <div><dt><Both lang={lang} hi="पता" en="Address" /></dt><dd><address>{SHOP.address[lang]}</address></dd></div>
+    <div><dt><Both lang={lang} hi="समय" en="Hours" /></dt><dd>{SHOP.hours[lang]}</dd></div>
+    <div><dt><Both lang={lang} hi="ईमेल" en="Email" /></dt><dd><a href={`mailto:${SHOP.email}`}>{SHOP.email}</a></dd></div>
+    <div><dt><Both lang={lang} hi="सामान पहुंचाना" en="Delivery" /></dt><dd>{hi ? 'पूरे हमीरपुर ज़िले में, भाड़ा अलग' : 'Across Hamirpur district, for a charge'}</dd></div>
   </dl>
   <div class="map wrap"><iframe title={hi ? 'दुकान का नक्शा' : 'Map of the shop'} loading="lazy" referrerpolicy="no-referrer-when-downgrade" src={`https://maps.google.com/maps?q=${SHOP.lat},${SHOP.lng}&hl=${lang}&z=16&output=embed`}></iframe></div>
 </Layout>

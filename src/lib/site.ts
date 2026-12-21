@@ -8,10 +8,10 @@ export const SHOP = {
   hours: { en: 'Open every day, 9 am to 7 pm', hi: 'रोज़ खुला, सुबह 9 से शाम 7 बजे तक' },
 };
 
-/** Link to a page in the given language. The dham list is one Hindi page for everyone. */
+/** Link to a page in the given language. English is the default and has no prefix. */
 export const to = (lang: Lang, page = '', hash = '') => {
   const at = page.replace(/^\/|\/$/g, '');
-  return `${lang === 'hi' && at !== 'dham-list' ? '/hi' : ''}/${at ? at + '/' : ''}${hash}`;
+  return `${lang === 'hi' ? '/hi' : ''}/${at ? at + '/' : ''}${hash}`;
 };
 export const langPaths = () => [{ params: { lang: undefined }, props: { lang: 'en' as Lang } }, { params: { lang: 'hi' }, props: { lang: 'hi' as Lang } }];
 export const whatsapp = (text: string) => `https://wa.me/${SHOP.chat}?text=${encodeURIComponent(text)}`;

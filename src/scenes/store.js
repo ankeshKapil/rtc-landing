@@ -54,8 +54,8 @@ export async function mount(root) {
   { const [g, map] = hills(), o = new Mesh(g, mat(0xffffff, 1, { map, envMapIntensity: 0 })); o.receiveShadow = true; o.userData.kind = 'none'; st.scene.add(o); }
   const Z = 1.2, R = 1.12; flat(LAND, R * 2 + .5, mat(0xf7f5ef, 1, { envMapIntensity: 0 }), 0, .008, Z); flat(LAND, R * 2, mat(0x5b6771, 1, { envMapIntensity: 0, bumpMap: bump, bumpScale: .3 }), 0, .014, Z);
   { const g = []; for (let x = -21.6; x < 22; x += 1.1) g.push(new PlaneGeometry(.55, .05).rotateX(-P / 2).translate(x, .02, Z)); for (const s of [-1, 1]) g.push(new PlaneGeometry(LAND, .035).rotateX(-P / 2).translate(0, .02, Z + s * (R - .1))); const o = new Mesh(join(g), mat(0xf4f1e8, 1)); o.receiveShadow = true; st.scene.add(o); }
-  const road = (text, x, z, w) => flat(w, w / 4, decal(words(text, 172, '#f6f4ee', 1024, 256)), x, .026, z);
-  road('← हमीरपुर', -3.75, Z + .57, 3.9); road('सुजानपुर →', 4.2, Z - .57, 3.9);
+  const road = (text, x, z, w) => flat(w, w / 8, decal(words(text, 172, '#f6f4ee', 2048, 256)), x, .026, z);
+  road('← Hamirpur हमीरपुर', -4.35, Z + .57, 5.6); road('Sujanpur सुजानपुर →', 3.6, Z - .57, 5.6);
   flat(1.0, .72, decal(drawn(256, 184, (g) => { g.fillStyle = '#f6f4ee'; g.roundRect(4, 4, 248, 176, 40); g.fill(); g.fillStyle = '#1f6b43'; g.roundRect(14, 14, 228, 156, 32); g.fill(); g.fillStyle = '#fff'; g.font = '600 88px Anek, sans-serif'; g.textAlign = 'center'; g.fillText('SH 39', 128, 122); })), -.1, .026, Z + .57);
 
   await breathe();
@@ -74,7 +74,7 @@ export async function mount(root) {
   const K = [.6, 5.9, -5.7, -1.35], D = [1.63, 2.93, 4.27]; room('kirana', [K[0], D[2], K[2], K[3]], [1.1, .74, .16, .8], { front: [[.72, 1.55], [1.71, 2.85], [3.01, 4.2]] }, .04); room('counter', [D[2], K[1], K[2], K[3]], [1.1, .92, .16, .74], { front: [[4.38, 5.76]], left: [[K[2], K[3]]] }, .06, M.tiles);
   { const g = [], c = []; for (const x of D.slice(0, 2)) { g.push(box(.09, .74, 4.3, x, 0, -3.52)); c.push(box(.091, .022, 4.3, x, .74, -3.52)); } add('kirana', M.wall, join(g), rise(.1, .2)); add('kirana', M.cut, join(c), (o, p) => { o.visible = p > .197; }); }
   // the name board stands on the back wall, so it hides nothing
-  { const board = add('kirana', M.dark, join([box(5.0, .62, .07, 3.25, 1.24, -5.7), box(.07, .3, .07, 1.2, 1.0, -5.7), box(.07, .3, .07, 5.3, 1.0, -5.7)]), drop(.2, .28)); const face = new Mesh(new PlaneGeometry(4.92, .54), new MeshStandardMaterial({ roughness: .8, map: words('रूप ट्रेडिंग कंपनी', 132, '#ffffff', 1536, 168, 650, '#8f2318') })); face.position.set(3.25, 1.55, -5.662); board.add(face); }
+  { const board = add('kirana', M.dark, join([box(5.0, .84, .07, 3.25, 1.2, -5.7), box(.07, .3, .07, 1.2, 1.0, -5.7), box(.07, .3, .07, 5.3, 1.0, -5.7)]), drop(.2, .28)); const face = new Mesh(new PlaneGeometry(4.92, .76), new MeshStandardMaterial({ roughness: .8, map: drawn(1536, 238, (g) => { g.fillStyle = '#8f2318'; g.fillRect(0, 0, 1536, 238); g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = '650 118px Anek, sans-serif'; g.fillText('Roop Trading Company', 768, 112); g.font = '650 88px Anek, sans-serif'; g.fillText('रूप ट्रेडिंग कंपनी', 768, 212); }) })); face.position.set(3.25, 1.62, -5.662); board.add(face); }
   await breathe();
   // wholesale stock
   { const jute = [0xc2a77a, 0xb99c6c, 0xccb48a], white = [0xe6e0d3, 0xdcd4c3, 0xeeeade], sugar = [0xd9d3c4, 0xe9e5da], carton = [0xb89a78, 0xac8d6b, 0xc4a887, 0xb49470], tape = drawn(64, 64, (g) => { g.fillStyle = '#e9e4dc'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#ffffff'; g.fillRect(26, 0, 12, 64); g.strokeStyle = '#a79c8c'; g.lineWidth = 2; g.strokeRect(1, 1, 62, 62); });
@@ -174,9 +174,6 @@ export async function mount(root) {
     for (const o of casts) { const [x, z] = o.userData.fall, a = o.parent.rotation.y, c = Math.cos(a), s = Math.sin(a); o.position.x = x * c - z * s; o.position.z = x * s + z * c; } });
 
   // ---- names stay beside their place as the view moves
-  const spots = { kirana: v(1.75, 2.5, -5.7), counter: v(5.3, .5, -2.1), cement: v(-3.2, 1.0, -5.9), tmt: v(-4.8, .3, -2.7), loading: v(-2.55, .05, -.3), steel: v(-3.45, 0, 6.3), feed: v(1.6, 0, 5.95) }, tags = [...root.querySelectorAll('[data-spot]')], w = v(0, 0, 0), high = v(0, 0, 0);
-  function look(cam, sel) { root.classList.toggle('close', sel !== 'none'); for (const el of tags) { w.copy(spots[el.dataset.spot]).project(cam); el.style.left = ((w.x + 1) * 50).toFixed(2) + '%'; let y = (1 - w.y) * 50; if (el.dataset.spot === 'counter') { const lift = Math.max(7, (1 - high.set(5.3, 1.75, -5.7).project(cam).y) * 50); el.style.setProperty('--line', (y - lift).toFixed(2)); y = lift; } el.style.top = y.toFixed(2) + '%'; } } // the counter's name stands above the shop, on a line down to the counter
-
-  return rig({ st, root, look, ready: true, progress: (p) => { parts.forEach((s) => s(p)); if (p > .9) built = true; }, distance: (a) => a < 1 ? 31.5 : 31, hit: (ray) => { const k = ray.intersectObjects(all.children).find((h) => h.object.visible)?.object.userData.kind; return k === 'none' ? null : k; },
+  return rig({ st, root, ready: true, progress: (p) => { parts.forEach((s) => s(p)); if (p > .9) built = true; }, distance: (a) => a < 1 ? 31.5 : 31, hit: (ray) => { const k = ray.intersectObjects(all.children).find((h) => h.object.visible)?.object.userData.kind; return k === 'none' ? null : k; },
     views: { none: [-.36, .72, 1, .1, 0, -.15], kirana: [-.3, .7, .44, 3.2, .3, -3.5], counter: [-.2, .8, .25, 5.0, .3, -2.9], cement: [-.35, .8, .34, -4.6, .3, -5.0], tmt: [-.3, .85, .32, -4.5, .2, -3.0], loading: [-.35, .8, .42, -1.7, .2, -2.6], steel: [-.35, .72, .42, -3.5, .2, 4.4], feed: [-.35, .75, .4, 3.7, .2, 4.8] } });
 }

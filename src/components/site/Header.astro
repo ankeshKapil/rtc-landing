@@ -2,11 +2,12 @@
 import type { Lang } from '../../data/products';
 import { CATEGORY_PAGES } from '../../data/pages';
 import { SHOP, to } from '../../lib/site';
+import Both from './Both.astro';
 import Logo from './Logo.astro';
 interface Props { lang: Lang; page: string; other?: string }
 const { lang, page, other } = Astro.props;
 const hi = lang === 'hi';
-const links = [...CATEGORY_PAGES.map((c) => [c.id, c.nav[lang]]), ['himachali-dham', hi ? 'धाम' : 'Dham'], ['products', hi ? 'सारा सामान' : 'All products'], ['contact', hi ? 'दुकान' : 'Visit us']];
+const links = [...CATEGORY_PAGES.map((c) => [c.id, c.nav.en, c.nav.hi]), ['himachali-dham', 'Dham', 'धाम'], ['products', 'All products', 'सारा सामान'], ['contact', 'Visit us', 'दुकान']];
 ---
 <header class="site-header">
   <div class="header-inner">
@@ -16,7 +17,7 @@ const links = [...CATEGORY_PAGES.map((c) => [c.id, c.nav[lang]]), ['himachali-dh
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16" /></svg><span>{hi ? 'मेन्यू' : 'Menu'}</span>
       </button>
       <ul id="site-menu" class="site-menu" popover="auto">
-        {links.map(([id, name]) => <li><a href={to(lang, id)} aria-current={id === page ? 'page' : undefined}>{name}</a></li>)}
+        {links.map(([id, en, hindi]) => <li><a href={to(lang, id)} aria-current={id === page ? 'page' : undefined}><Both lang={lang} en={en} hi={hindi} /></a></li>)}
       </ul>
     </nav>
     {other && <a class="lang" href={other} hreflang={hi ? 'en' : 'hi'} lang={hi ? 'en' : 'hi'}>{hi ? 'English' : 'हिंदी'}</a>}

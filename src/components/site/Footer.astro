@@ -1,6 +1,7 @@
 ---
 import type { Lang } from '../../data/products';
 import { CATEGORY_PAGES } from '../../data/pages';
+import Both from './Both.astro';
 import { SHOP, to, whatsapp } from '../../lib/site';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -10,7 +11,7 @@ const more = [['himachali-dham', hi ? 'हिमाचली धाम' : 'Himac
 <footer class="site-footer">
   <div class="wrap">
     <div class="shop">
-      <h2>{hi ? SHOP.nameHi : SHOP.name}</h2>
+      <h2><Both lang={lang} hi={SHOP.nameHi} en={SHOP.name} /></h2>
       <address>{SHOP.address[lang]}</address>
       <p>{SHOP.hours[lang]}</p>
       <p><a href={'tel:' + SHOP.call}>{hi ? 'फ़ोन' : 'Call'} {SHOP.callShown}</a><a href={whatsapp(hi ? 'नमस्ते' : 'Hello')}>WhatsApp {SHOP.chatShown}</a><a href={`mailto:${SHOP.email}`}>{SHOP.email}</a><a href={SHOP.map}>{hi ? 'गूगल मैप पर रास्ता' : 'Directions on Google Maps'}</a></p>

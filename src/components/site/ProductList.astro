@@ -1,14 +1,15 @@
 ---
+import Both from './Both.astro';
 import type { Category, Lang } from '../../data/products';
 import { whatsapp } from '../../lib/site';
-interface Props { lang: Lang; categories: Category[]; title?: string }
+interface Props { lang: Lang; categories: Category[]; title?: { hi: string; en: string } }
 const { lang, categories, title } = Astro.props;
-const hi = lang === 'hi', many = categories.length > 1;
+const hi = lang === 'hi', other: Lang = hi ? 'en' : 'hi', many = categories.length > 1;
 const alias: Record<string, string[]> = { kirana: ['grocery', 'karyana'], 'building-material': ['construction'] };
 ---
 <section class="list wrap" id="list">
   <div class="list-head">
-    {many ? <ul class="jump">{categories.map((c) => <li><a href={'#' + c.id}>{c[lang]}</a></li>)}</ul> : <h2>{title}</h2>}
+    {many ? <ul class="jump">{categories.map((c) => <li><a href={'#' + c.id}>{c[lang]}</a></li>)}</ul> : <h2><Both lang={lang} {...title!} /></h2>}
     <div class="find" hidden data-ask={whatsapp(hi ? 'नमस्ते, क्या आपके पास यह मिलेगा: ' : 'Hello, do you have this: ')}>
       <label for="find">{hi ? 'सामान ढूंढें' : 'Find a product'}</label>
       <input id="find" type="search" autocomplete="off" enterkeyhint="search" placeholder={hi ? 'जैसे राजमाह, चोकर, पाइप' : 'rajmah, chokar, pipe'} />
@@ -18,12 +19,12 @@ const alias: Record<string, string[]> = { kirana: ['grocery', 'karyana'], 'build
   {categories.map((c) => (
     <div class="category" id={many ? c.id : undefined}>
       {many && (alias[c.id] ?? []).map((id) => <span id={id} class="spot" />)}
-      {many && <h2 class="category-name" lang="hi">{c.hi} {!hi && <span lang="en">{c.en}</span>}</h2>}
+      {many && <h2 class="category-name"><Both lang={lang} hi={c.hi} en={c.en} /></h2>}
       <ul class="jump">{c.groups.map((g) => <li><a href={'#' + g.id}>{g[lang]}</a></li>)}</ul>
       {c.groups.map((g) => (
         <div class="group" id={g.id}>
-          <h3 lang="hi">{g.hi} <span lang="en">{g.en}</span></h3>
-          <ul>{g.items.map((i) => <li><b lang="hi">{i.hi}</b> <span lang="en">{i.en}</span></li>)}</ul>
+          <h3>{g[lang]} <span lang={other}>{g[other]}</span></h3>
+          <ul>{g.items.map((i) => <li><b>{i[lang]}</b> <span lang={other}>{i[other]}</span></li>)}</ul>
         </div>
       ))}
     </div>

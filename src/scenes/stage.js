@@ -67,9 +67,9 @@ export function makeStage({ canvas, box, sun = [6, 11, 7], size = 9, centre = [0
 }
 
 // Camera, tapping and product buttons, shared by every scene. The animation plays by itself, once, when the scene comes into view; a `ready` scene starts complete.
-export function rig({ st, root, views, distance, hit, change = () => {}, progress, seconds = 8, ready = still, look = () => {} }) {
+export function rig({ st, root, views, distance, hit, change = () => {}, progress, seconds = 8, ready = still }) {
   const tau = Math.PI * 2, eye = [...views.none], goal = [...eye]; let sel = 'none', from = 0, prog = -1, aim = ready ? 1 : 0, auto = !ready;
-  st.onFrame((cam) => { const r = distance(cam.aspect) * eye[2]; cam.position.set(eye[3] + Math.sin(eye[0]) * Math.sin(eye[1]) * r, eye[4] + Math.cos(eye[1]) * r, eye[5] + Math.cos(eye[0]) * Math.sin(eye[1]) * r); cam.lookAt(eye[3], eye[4], eye[5]); cam.updateMatrixWorld(); look(cam, sel); });
+  st.onFrame((cam) => { const r = distance(cam.aspect) * eye[2]; cam.position.set(eye[3] + Math.sin(eye[0]) * Math.sin(eye[1]) * r, eye[4] + Math.cos(eye[1]) * r, eye[5] + Math.cos(eye[0]) * Math.sin(eye[1]) * r); cam.lookAt(eye[3], eye[4], eye[5]); cam.updateMatrixWorld(); });
   function select(k) { sel = k === sel ? 'none' : k; views[sel].forEach((x, i) => goal[i] = i ? x : x + Math.round((eye[0] - x) / tau) * tau); if (sel !== 'none') { auto = false; aim = 1; } root.dispatchEvent(new CustomEvent('pick', { detail: sel })); st.wake(); }
   st.on.drag = (dx, start) => { if (start) from = goal[0]; else goal[0] = from - dx * .008; };
   st.on.tap = (ray) => { const k = hit(ray); if (k) select(k); else if (sel !== 'none') select(sel); };

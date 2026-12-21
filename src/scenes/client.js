@@ -9,7 +9,7 @@ document.querySelectorAll('[data-scene]').forEach((root) => {
   function say(next) {
     kind = next; const [title, text, link, second, list] = words[kind];
     const h = document.createElement('p'), p = document.createElement('p'); h.className = 'what'; h.textContent = title; p.textContent = text;
-    if (kind !== 'none' && !list) h.lang = 'hi'; if (second) { const s = document.createElement('span'); s.lang = 'en'; s.textContent = second; h.append(' ', s); }
+    if (second) { const s = document.createElement('span'); s.lang = 'hi'; s.className = 'also'; s.textContent = second; h.append(' ', s); }
     box.replaceChildren(h, p); if (ask) ask.href = link; if (list) { more.textContent = list.label; more.href = list.href; } buttons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.kind === kind));
   }
   root.addEventListener('pick', (e) => say(e.detail));

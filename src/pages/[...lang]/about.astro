@@ -1,4 +1,5 @@
 ---
+import Both from '../../components/site/Both.astro';
 import Layout from '../../layouts/Layout.astro';
 import CategoryLinks from '../../components/site/CategoryLinks.astro';
 import type { Lang } from '../../data/products';
@@ -10,14 +11,14 @@ const hi = lang === 'hi';
 <Layout lang={lang} page="about" bodyClass="plain" crumb={hi ? 'हमारे बारे में' : 'About us'}
   title={hi ? 'हमारे बारे में | रूप ट्रेडिंग कंपनी, चौकी जमवालां, हमीरपुर' : 'About us | Roop Trading Company, Chowki Jamwalan, Hamirpur'}
   description={hi ? 'चौकी जमवालां, हमीरपुर की पारिवारिक दुकान: किराना, पशु आहार, स्टील, सीमेंट और धाम का राशन, थोक और परचून।' : 'A family-run shop at Chowki Jamwalan, Hamirpur: kirana, cattle feed, steel, cement and dham ration, wholesale and retail.'}>
-  <div class="page-head wrap"><h1>{hi ? 'चौकी जमवालां की एक पारिवारिक दुकान' : 'A family-run shop at Chowki Jamwalan'}</h1>
+  <div class="page-head wrap"><h1><Both lang={lang} hi="चौकी जमवालां की एक पारिवारिक दुकान" en="A family-run shop at Chowki Jamwalan" /></h1>
     <p>{hi ? 'शुरुआत किराने से हुई थी। आज उसी जगह घर का राशन, पशुओं का आहार और मकान बनाने का सामान भी मिलता है, थोक में भी और परचून में भी।' : 'It began as a small grocery store. Today the same place also keeps feed for your animals and material for building a house, wholesale and retail.'}</p>
     <p>{hi ? 'हिमाचली धाम के लिए पूरा राशन भी यहीं से जाता है। सामान की सूची भरकर छाप लें और साथ ले आएं।' : 'We also supply the ration for Himachali dhams. Fill in the item list, print it and bring it along.'} <a href={to(lang, 'dham-list')}>{hi ? 'धाम की सूची' : 'Open the dham list'}</a></p></div>
   <dl class="facts wrap">
-    <div><dt>{hi ? 'दुकान' : 'Shop'}</dt><dd>{SHOP.address[lang]}</dd></div>
-    <div><dt>{hi ? 'समय' : 'Hours'}</dt><dd>{SHOP.hours[lang]}</dd></div>
-    <div><dt>{hi ? 'सामान पहुंचाना' : 'Delivery'}</dt><dd>{hi ? 'पूरे हमीरपुर ज़िले में, भाड़ा अलग' : 'Across Hamirpur district, for a charge'}</dd></div>
+    <div><dt><Both lang={lang} hi="दुकान" en="Shop" /></dt><dd>{SHOP.address[lang]}</dd></div>
+    <div><dt><Both lang={lang} hi="समय" en="Hours" /></dt><dd>{SHOP.hours[lang]}</dd></div>
+    <div><dt><Both lang={lang} hi="सामान पहुंचाना" en="Delivery" /></dt><dd>{hi ? 'पूरे हमीरपुर ज़िले में, भाड़ा अलग' : 'Across Hamirpur district, for a charge'}</dd></div>
     <div><dt>GSTIN</dt><dd>02AEYPK3299P1ZJ</dd></div>
   </dl>
-  <CategoryLinks lang={lang} only={['kirana', 'cattle-feed', 'structural-steel', 'building-material']} title={hi ? 'हमारे यहां क्या मिलता है' : 'What we keep'} />
+  <CategoryLinks lang={lang} only={['kirana', 'cattle-feed', 'structural-steel', 'building-material']} title={{ hi: 'हमारे यहां क्या मिलता है', en: 'What we keep' }} />
 </Layout>

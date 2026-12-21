@@ -1,0 +1,7 @@
+---
+// A name or heading in both languages: English first with Hindi beside it. The Hindi pages show the Hindi alone.
+import type { Lang } from '../../data/products';
+interface Props { lang: Lang; en: string; hi: string }
+const { lang, en, hi } = Astro.props;
+---
+{lang === 'hi' ? hi : <Fragment>{en}{' '}<span class="also" lang="hi">{hi}</span></Fragment>}

@@ -1,18 +1,19 @@
 ---
 import { getImage } from 'astro:assets';
+import Both from './Both.astro';
 import type { Lang } from '../../data/products';
 import { CATEGORY_PAGES } from '../../data/pages';
 import { to } from '../../lib/site';
-interface Props { lang: Lang; only: string[]; title: string }
+interface Props { lang: Lang; only: string[]; title: { hi: string; en: string } }
 const { lang, only, title } = Astro.props;
 const hi = lang === 'hi';
 const posters = import.meta.glob<{ default: ImageMetadata }>('../../assets/scenes/*.webp', { eager: true });
-const cards = [...CATEGORY_PAGES.map((c) => ({ id: c.id as string, scene: c.scenes[0] as string, name: c.nav[lang], text: c.lead[lang] })), { id: 'himachali-dham', scene: 'dham', name: hi ? 'हिमाचली धाम' : 'Himachali dham', text: hi ? 'पूरे धाम का राशन, और भरने-छापने के लिए सूची।' : 'Ration for the whole dham, and a list to fill in and print.' }].filter((c) => only.includes(c.id));
+const cards = [...CATEGORY_PAGES.map((c) => ({ id: c.id as string, scene: c.scenes[0] as string, name: c.nav, text: c.lead[lang] })), { id: 'himachali-dham', scene: 'dham', name: { hi: 'हिमाचली धाम', en: 'Himachali dham' }, text: hi ? 'पूरे धाम का राशन, और भरने-छापने के लिए सूची।' : 'Ration for the whole dham, and a list to fill in and print.' }].filter((c) => only.includes(c.id));
 ---
 <section class="others wrap">
-  <h2>{title}</h2>
+  <h2><Both lang={lang} {...title} /></h2>
   <ul style={`--n:${cards.length}`}>
     {cards.map(async (c) => { const src = posters[`../../assets/scenes/${c.scene}.webp`].default, small = await getImage({ src, width: 480, format: 'webp', quality: 70 }), big = await getImage({ src, width: 780, format: 'webp', quality: 70 });
-      return <li id={'go-' + c.id}><a href={to(lang, c.id)}><img src={small.src} srcset={`${small.src} 480w, ${big.src} 780w`} sizes="(min-width: 620px) 33vw, 100vw" width="1200" height="1000" alt="" loading="lazy" decoding="async" /><b>{c.name}</b><span>{c.text}</span></a></li>; })}
+      return <li id={'go-' + c.id}><a href={to(lang, c.id)}><img src={small.src} srcset={`${small.src} 480w, ${big.src} 780w`} sizes="(min-width: 620px) 33vw, 100vw" width="1200" height="1000" alt="" loading="lazy" decoding="async" /><b><Both lang={lang} hi={c.name.hi} en={c.name.en} /></b><span>{c.text}</span></a></li>; })}
   </ul>
 </section>

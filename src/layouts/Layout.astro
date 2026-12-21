@@ -13,14 +13,16 @@ const { lang, page = '', title, description, crumb, twoLanguages = true, bodyCla
 const full = (path: string) => new URL(path, Astro.site).href, here = full(Astro.url.pathname), hi = lang === 'hi';
 const shop = {
   '@type': ['GroceryStore', 'HardwareStore'], '@id': full('/#shop'), name: SHOP.name, alternateName: [SHOP.nameHi, 'RTC'], url: full('/'), image: full('/og.jpg'), logo: full('/favicon.svg'),
-  telephone: SHOP.call, email: SHOP.email, hasMap: SHOP.map, currenciesAccepted: 'INR',
+  description: hi ? 'चौकी जमवालां, हमीरपुर में किराना, पशु आहार, स्टील, सीमेंट और हिमाचली धाम के राशन की थोक और परचून दुकान।' : 'Wholesale and retail shop at Chowki Jamwalan, Hamirpur, for kirana (grocery), cattle feed, structural steel, cement, TMT bars, hardware and Himachali dham ration.',
+  telephone: SHOP.call, email: SHOP.email, hasMap: SHOP.map,
+  contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', name: 'WhatsApp', telephone: '+' + SHOP.chat, url: 'https://wa.me/' + SHOP.chat, availableLanguage: ['English', 'Hindi'] }, currenciesAccepted: 'INR',
   address: { '@type': 'PostalAddress', streetAddress: 'SH-39, VPO Chowki Jamwalan', addressLocality: 'Hamirpur', addressRegion: 'Himachal Pradesh', postalCode: '177020', addressCountry: 'IN' },
   geo: { '@type': 'GeoCoordinates', latitude: SHOP.lat, longitude: SHOP.lng },
-  openingHoursSpecification: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: '09:00', closes: '19:00' },
+  openingHoursSpecification: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: '09:00:00', closes: '19:00:00' },
   areaServed: { '@type': 'AdministrativeArea', name: 'Hamirpur district, Himachal Pradesh' },
   hasOfferCatalog: { '@type': 'OfferCatalog', name: hi ? 'सामान' : 'Products', itemListElement: CATEGORY_PAGES.map((c) => ({ '@type': 'OfferCatalog', name: c.nav[lang], url: full(to(lang, c.id)) })) },
 };
-const data = { '@context': 'https://schema.org', '@graph': [shop, ...(crumb ? [{ '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: hi ? SHOP.nameHi : SHOP.name, item: full(to(lang)) }, { '@type': 'ListItem', position: 2, name: crumb, item: here }] }] : [])] };
+const data = { '@context': 'https://schema.org', '@graph': [shop, ...(here === full('/') ? [{ '@type': 'WebSite', name: SHOP.name, alternateName: [SHOP.nameHi, 'RTC'], url: full('/'), inLanguage: ['en', 'hi'], publisher: { '@id': full('/#shop') } }] : []), ...(crumb ? [{ '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: hi ? SHOP.nameHi : SHOP.name, item: full(to(lang)) }, { '@type': 'ListItem', position: 2, name: crumb, item: here }] }] : [])] };
 const face = (url: string, range: string) => `@font-face{font-family:Anek;src:url(${url}) format("woff2");font-weight:400 650;font-display:swap;unicode-range:${range}}`;
 ---
 <!DOCTYPE html>
@@ -30,13 +32,13 @@ const face = (url: string, range: string) => `@font-face{font-family:Anek;src:ur
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={here} />
+    {twoLanguages ? <link rel="canonical" href={here} /> : <meta name="robots" content="noindex" />}
     {twoLanguages && [['en', 'en'], ['hi', 'hi'], ['x-default', 'en']].map(([code, l]) => <link rel="alternate" hreflang={code} href={full(to(l as Lang, page))} />)}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" content="#e6e3dd" />
     <meta property="og:type" content="website" /><meta property="og:site_name" content={SHOP.name} />
     <meta property="og:title" content={title} /><meta property="og:description" content={description} /><meta property="og:url" content={here} />
-    <meta property="og:image" content={full('/og.jpg')} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
+    <meta property="og:image" content={full('/og.jpg')} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content={hi ? SHOP.nameHi : SHOP.name} />
     <meta property="og:locale" content={hi ? 'hi_IN' : 'en_IN'} /><meta name="twitter:card" content="summary_large_image" />
     <link rel="preload" as="font" type="font/woff2" href={hi ? devanagari : latin} crossorigin />
     <style is:inline set:html={face(latin, 'U+0020-007E,U+00A0-00FF,U+2010-2026,U+2190-2193') + face(devanagari, 'U+0900-097F,U+200C-200D,U+20B9,U+25CC')} />

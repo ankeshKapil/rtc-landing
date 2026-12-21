@@ -1,4 +1,5 @@
 ---
+import Both from '../../components/site/Both.astro';
 import Layout from '../../layouts/Layout.astro';
 import Scene from '../../components/site/Scene.astro';
 import Store from '../../components/site/Store.astro';
@@ -16,31 +17,31 @@ const some = (g: (typeof kirana.groups)[number]) => g.items.slice(0, 4).map((i) 
   title={hi ? 'रूप ट्रेडिंग कंपनी, हमीरपुर: किराना, पशु आहार, स्टील, सीमेंट' : 'Roop Trading Company, Hamirpur: kirana, cattle feed, steel, cement'}
   description={hi ? 'चौकी जमवालां, हमीरपुर (हिमाचल) में थोक और परचून दुकान। दाल-चावल, मसाले, पशु आहार, स्ट्रक्चरल स्टील, सीमेंट, सरिया और हिमाचली धाम का राशन।' : 'Wholesale and retail shop at Chowki Jamwalan, Hamirpur, Himachal Pradesh. Rice, dals, spices, cattle feed, structural steel, cement, TMT bars and dham ration.'}>
   <Store lang={lang}>
-    <h1>{hi ? 'हमीरपुर-सुजानपुर रोड पर किराना, पशु आहार, स्टील और सीमेंट' : 'Kirana, cattle feed, steel and cement on the Hamirpur-Sujanpur road'}</h1>
+    <h1><Both lang={lang} hi="हमीरपुर-सुजानपुर रोड पर किराना, पशु आहार, स्टील और सीमेंट" en="Kirana, cattle feed, steel and cement on the Hamirpur-Sujanpur road" /></h1>
     <p>{hi ? 'चौकी जमवालां की थोक और परचून दुकान' : 'Wholesale and retail at Chowki Jamwalan'}</p>
   </Store>
 
   <RouteMap lang={lang} id="location"><Fragment slot="spots"><span class="spot" id="delivery"></span><span class="spot" id="bulk"></span><span class="spot" id="order-builder"></span><span class="spot" id="brands"></span></Fragment></RouteMap>
 
   <span class="spot" id="products"></span><span class="spot" id="karyana"></span>
-  <Scene id="pulses" lang={lang} warm><h2 lang="hi">किराना</h2><p>{hi ? 'दाल, चावल, मसाले और घर का सारा सामान' : 'Kirana: dal, rice, spices and everything for the house'}</p></Scene>
+  <Scene id="pulses" lang={lang} warm><h2><Both lang={lang} hi="किराना" en="Kirana" /></h2><p>{hi ? 'दाल, चावल, मसाले और घर का सारा सामान' : 'Dal, rice, spices and everything for the house'}</p></Scene>
 
   <section class="index wrap">
-    <div><h2>{hi ? 'किराना में क्या-क्या है' : 'What we keep in kirana'}</h2><a class="more" href={to(lang, 'kirana', '#list')}>{hi ? 'पूरी सूची देखें' : 'See the full list'}</a></div>
-    <ul>{kirana.groups.map((g) => <li><a href={to(lang, 'kirana', '#' + g.id)}><b lang="hi">{g.hi}{!hi && <i lang="en"> {g.en}</i>}</b> <span>{some(g)}</span></a></li>)}</ul>
+    <div><h2><Both lang={lang} hi="किराना में क्या-क्या है" en="What we keep in kirana" /></h2><a class="more" href={to(lang, 'kirana', '#list')}>{hi ? 'पूरी सूची देखें' : 'See the full list'}</a></div>
+    <ul>{kirana.groups.map((g) => <li><a href={to(lang, 'kirana', '#' + g.id)}><b><Both lang={lang} hi={g.hi} en={g.en} /></b> <span>{some(g)}</span></a></li>)}</ul>
   </section>
 
-  <Scene id="spices" lang={lang}><h2 lang="hi">मसाले</h2><p>{hi ? 'साबुत और पिसे, दोनों' : 'Spices, whole and ground'}</p></Scene>
+  <Scene id="spices" lang={lang}><h2><Both lang={lang} hi="मसाले" en="Spices" /></h2><p>{hi ? 'साबुत और पिसे, दोनों' : 'Whole and ground'}</p></Scene>
 
   <span class="spot" id="feed"></span>
-  <Scene id="feed" lang={lang} warm><h2 lang="hi">पशु आहार</h2><p>{hi ? 'गाय, भैंस, बछड़े, बकरी और मुर्गी के लिए' : 'Cattle feed, and feed for calves, goats and poultry'}</p></Scene>
+  <Scene id="feed" lang={lang} warm><h2><Both lang={lang} hi="पशु आहार" en="Cattle feed" /></h2><p>{hi ? 'गाय, भैंस, बछड़े, बकरी और मुर्गी के लिए' : 'For cows, buffaloes, calves, goats and poultry'}</p></Scene>
   <section class="index wrap">
-    <div><h2>{hi ? 'पशु आहार में क्या-क्या है' : 'What we keep in cattle feed'}</h2><a class="more" href={to(lang, 'cattle-feed', '#list')}>{hi ? 'पूरी सूची देखें' : 'See the full list'}</a></div>
-    <ul>{feed.groups.map((g) => <li><a href={to(lang, 'cattle-feed', '#' + g.id)}><b lang="hi">{g.hi}{!hi && <i lang="en"> {g.en}</i>}</b> <span>{some(g)}</span></a></li>)}</ul>
+    <div><h2><Both lang={lang} hi="पशु आहार में क्या-क्या है" en="What we keep in cattle feed" /></h2><a class="more" href={to(lang, 'cattle-feed', '#list')}>{hi ? 'पूरी सूची देखें' : 'See the full list'}</a></div>
+    <ul>{feed.groups.map((g) => <li><a href={to(lang, 'cattle-feed', '#' + g.id)}><b><Both lang={lang} hi={g.hi} en={g.en} /></b> <span>{some(g)}</span></a></li>)}</ul>
   </section>
 
   <Reviews lang={lang} />
 
   <span class="spot" id="construction"></span><span class="spot" id="dham"></span><span class="spot" id="dham-counter"></span>
-  <CategoryLinks lang={lang} only={['structural-steel', 'building-material', 'himachali-dham']} title={hi ? 'लोहा, सीमेंट और धाम का राशन भी' : 'Steel, cement and dham ration too'} />
+  <CategoryLinks lang={lang} only={['structural-steel', 'building-material', 'himachali-dham']} title={{ hi: 'लोहा, सीमेंट और धाम का राशन भी', en: 'Steel, cement and dham ration too' }} />
 </Layout>

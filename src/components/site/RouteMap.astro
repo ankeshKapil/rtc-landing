@@ -1,6 +1,7 @@
 ---
 // Where the shop is, on the real hills between Hamirpur and Sujanpur. Roads: OpenStreetMap. Relief: open SRTM elevation data.
 import { getImage } from 'astro:assets';
+import Both from './Both.astro';
 import type { Lang } from '../../data/products';
 import relief from '../../assets/hamirpur-relief.webp';
 import route from '../../data/route.json';
@@ -9,8 +10,8 @@ import { GOOGLE } from '../../data/reviews';
 interface Props { lang: Lang; id?: string }
 const { lang, id } = Astro.props, hi = lang === 'hi', [sx, sy] = route.shop;
 const [small, big] = await Promise.all([780, 1560].map((width) => getImage({ src: relief, width, format: 'webp', quality: 56 })));
-const town = (at: number[], name: string, dx = 20, dy = 10, end = false) => ({ x: at[0], y: at[1], name, dx, dy, end });
-const towns = [town(route.hamirpur, hi ? 'हमीरपुर' : 'Hamirpur', 22, 12), town(route.sujanpur, hi ? 'सुजानपुर टीरा' : 'Sujanpur Tira', 22, 12)];
+const town = (at: number[], en: string, name: string) => ({ x: at[0], y: at[1], name: hi ? name : en, second: hi ? '' : name });
+const towns = [town(route.hamirpur, 'Hamirpur', 'हमीरपुर'), town(route.sujanpur, 'Sujanpur Tira', 'सुजानपुर टीरा')];
 const shield = (x: number, y: number, text: string) => ({ x, y, text });
 ---
 <section class="where" id={id}>
@@ -26,20 +27,20 @@ const shield = (x: number, y: number, text: string) => ({ x, y, text });
         <path d={route.toShop} stroke="#fff" stroke-width="17" /><path class="way" d={route.toShop} pathLength="1" stroke="#0a7a3f" stroke-width="10.5" />
       </g>
       {[shield(337, 715, 'NH 3'), shield(300, 400, 'SH 39')].map((s) => <g transform={`translate(${s.x} ${s.y})`}><rect x="-37" y="-17" width="74" height="34" rx="9" fill="#1f6b43" stroke="#fff" stroke-width="3" /><text y="9" text-anchor="middle" fill="#fff" font-size="23" font-weight="600">{s.text}</text></g>)}
-      {towns.map((t) => <g transform={`translate(${t.x} ${t.y})`}><circle r="10" fill="#fff" stroke="#15181b" stroke-width="5" /><text class="halo" x={t.dx} y={t.dy} font-size="32" font-weight="600">{t.name}</text></g>)}
+      {towns.map((t) => <g transform={`translate(${t.x} ${t.y})`}><circle r="10" fill="#fff" stroke="#15181b" stroke-width="5" /><text class="halo" x="22" y={t.second ? 1 : 12} font-size="32" font-weight="600">{t.name}{t.second && <tspan x="22" dy="27" font-size="25" lang="hi">{t.second}</tspan>}</text></g>)}
       <g transform={`translate(${sx} ${sy})`}><circle class="ring" r="16" fill="none" stroke="#b3261a" stroke-width="4" />
         <g class="pin"><path d="M0 0C-10-22-37-40-37-70A37 37 0 0 1 37-70C37-40 10-22 0 0Z" fill="#b3261a" stroke="#fff" stroke-width="4" /><circle cy="-70" r="26" fill="#fff" /><svg x="-19" y="-84" width="38" height="29" viewBox="28 30 492 374" aria-hidden="true"><path d="M37 39H511V395H37Z" fill="none" stroke="#15181b" stroke-width="15" /><path fill="#15181b" d="M87 87H170C225 87 250 116 250 148 250 172 238 186 221 195 246 214 253 250 260 283 267 312 283 321 300 320 315 318 325 312 336 301L356 325C340 342 320 350 294 350 255 350 238 325 231 295 224 255 218 215 175 211V184C200 181 210 165 210 148 210 125 195 113 170 113H152V262H179V290H87V262H112V113H87ZM374 87H465V118H449V104H430V174H442V187H396V174H410V104H390V118H374ZM441 262 445 250H458V282H441C438 276 432 273 421 273 405 273 398 285 398 303 398 320 405 332 421 332 431 332 438 328 444 320L458 332C450 343 438 350 420 350 396 350 379 332 379 303 379 275 395 255 420 255 429 255 436 257 441 262Z" /><path fill="#b3261a" d="M370 208h91v14h-91z" /></svg></g>
-        <text class="halo name" x="-52" y="-66" text-anchor="end" font-size="29" font-weight="650">{hi ? 'रूप ट्रेडिंग' : 'Roop Trading'}<tspan x="-52" dy="31">{hi ? 'कंपनी' : 'Company'}</tspan></text></g>
+        <text class="halo name" x="-52" y="-66" text-anchor="end" font-size="29" font-weight="650">{hi ? 'रूप ट्रेडिंग' : 'Roop Trading'}<tspan x="-52" dy="31">{hi ? 'कंपनी' : 'Company'}</tspan>{!hi && <tspan x="-52" dy="27" font-size="22" lang="hi">{SHOP.nameHi}</tspan>}</text></g>
       <g transform="translate(84 822)"><path d={`M0-8V0H${route.km10}V-8`} fill="none" stroke="#15181b" stroke-width="3" /><text class="halo" x={route.km10 + 12} y="4" font-size="22">{hi ? '5 किमी' : '5 km'}</text></g>
     </svg></div>
     <figcaption>{hi ? 'सड़कें' : 'Roads'} © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, {hi ? 'पहाड़' : 'relief'} <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Tilezen, SRTM</a></figcaption>
   </figure>
   <div class="how">
-    <h2>{hi ? 'हमीरपुर से करीब 5 किमी, सुजानपुर जाते हुए बाएं हाथ पर' : 'About 5 km from Hamirpur, on the left towards Sujanpur'}</h2>
+    <h2><Both lang={lang} hi="हमीरपुर से करीब 5 किमी, सुजानपुर जाते हुए बाएं हाथ पर" en="About 5 km from Hamirpur, on the left towards Sujanpur" /></h2>
     <ol>
-      <li>{hi ? 'हमीरपुर से NH 3 पर चलें।' : 'Leave Hamirpur on NH 3.'}</li>
-      <li>{hi ? 'सुजानपुर के लिए SH 39 पर मुड़ें।' : 'Turn onto SH 39 for Sujanpur.'}</li>
-      <li>{hi ? 'चौकी जमवालां में फ़ोर्स मोटर्स शोरूम के साथ ही दुकान है।' : 'At Chowki Jamwalan, the shop is next to the Force Motors showroom.'}</li>
+      <li><p><Both lang={lang} hi="हमीरपुर से NH 3 पर चलें।" en="Leave Hamirpur on NH 3." /></p></li>
+      <li><p><Both lang={lang} hi="सुजानपुर के लिए SH 39 पर मुड़ें।" en="Turn onto SH 39 for Sujanpur." /></p></li>
+      <li><p><Both lang={lang} hi="चौकी जमवालां में फ़ोर्स मोटर्स शोरूम के साथ ही दुकान है।" en="At Chowki Jamwalan, the shop is next to the Force Motors showroom." /></p></li>
     </ol>
     <p>{SHOP.hours[lang]}{hi ? '। पूरे हमीरपुर ज़िले में सामान पहुंचाते हैं, भाड़ा अलग।' : '. We deliver across Hamirpur district for a charge.'}</p>
     <p><a class="rated" href="#reviews"><span aria-hidden="true">★</span> {hi ? `गूगल पर ${GOOGLE.rating}, ${GOOGLE.count} रिव्यू` : `${GOOGLE.rating} on Google, ${GOOGLE.count} reviews`}</a></p>
