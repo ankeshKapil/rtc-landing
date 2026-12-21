@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://roop-trading.vercel.app/sitemap-index.xml
+Sitemap: https://www.rooptrading.com/sitemap-index.xml
