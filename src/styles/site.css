@@ -128,7 +128,7 @@ img { display: block; max-width: 100%; height: auto; } button, input, textarea {
   .header-inner { gap: 6px; } .brand { gap: 8px; font-size: 15px; } .logo { width: 38px; height: 29px; } .lang { font-size: 16px; } .others a { grid-template-columns: 84px minmax(0, 1fr); gap: 12px; }
   .places { --n: 3; } .places button { font-size: 15px; } .places [data-kind=loading] { display: none; }
 }
-@media (max-width: 255px) { :root { --side: 12px; } .header-inner { gap: 4px; } .brand { font-size: 14px; gap: 6px; } }
+@media (max-width: 255px) { :root { --side: 12px; } .stars { font-size: 22px; } .header-inner { gap: 4px; } .brand { font-size: 14px; gap: 6px; } }
 
 @media (min-width: 620px) { .group ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } .index ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; } .others ul { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 20px; } .sheets { columns: 2; column-gap: 40px; } }
 @media (min-width: 900px) {

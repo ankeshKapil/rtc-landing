@@ -5,12 +5,13 @@ import Scene from '../../components/site/Scene.astro';
 import Store from '../../components/site/Store.astro';
 import RouteMap from '../../components/site/RouteMap.astro';
 import Reviews from '../../components/site/Reviews.astro';
-import CategoryLinks from '../../components/site/CategoryLinks.astro';
 import { category, type Lang } from '../../data/products';
+import { CATEGORY_PAGES } from '../../data/pages';
 import { to, langPaths } from '../../lib/site';
 export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang };
 const hi = lang === 'hi', kirana = category('kirana'), feed = category('cattle-feed');
+const building = CATEGORY_PAGES.filter((c) => ['structural-steel', 'building-material'].includes(c.id));
 const some = (g: (typeof kirana.groups)[number]) => g.items.slice(0, 4).map((i) => i[lang].replace(/ \(.*\)/, '')).join(', ');
 ---
 <Layout lang={lang}
@@ -20,8 +21,6 @@ const some = (g: (typeof kirana.groups)[number]) => g.items.slice(0, 4).map((i) 
     <h1><Both lang={lang} hi="किराना, पशु आहार, स्टील और सीमेंट" en="Kirana, cattle feed, steel and cement" /></h1>
     <p>{hi ? 'चौकी जमवालां की थोक और परचून दुकान' : 'Wholesale and retail at Chowki Jamwalan'}</p>
   </Store>
-
-  <RouteMap lang={lang} id="location"><Fragment slot="spots"><span class="spot" id="delivery"></span><span class="spot" id="bulk"></span><span class="spot" id="order-builder"></span><span class="spot" id="brands"></span></Fragment></RouteMap>
 
   <span class="spot" id="products"></span><span class="spot" id="karyana"></span>
   <Scene id="pulses" lang={lang} warm><h2><Both lang={lang} hi="किराना" en="Kirana" /></h2><p>{hi ? 'दाल, चावल, मसाले और घर का सारा सामान' : 'Dal, rice, spices and everything for the house'}</p></Scene>
@@ -40,8 +39,13 @@ const some = (g: (typeof kirana.groups)[number]) => g.items.slice(0, 4).map((i) 
     <ul>{feed.groups.map((g) => <li><a href={to(lang, 'cattle-feed', '#' + g.id)}><b><Both lang={lang} hi={g.hi} en={g.en} /></b> <span>{some(g)}</span></a></li>)}</ul>
   </section>
 
-  <Reviews lang={lang} />
+  <span class="spot" id="construction"></span>
+  {building.map((c, i) => <Scene id={c.scenes[0]} lang={lang} warm={i % 2 === 1}><h2><Both lang={lang} {...c.nav} /></h2><p>{c.lead[lang]}</p><a slot="more" class="more" href={to(lang, c.id, '#list')}>{hi ? 'पूरी सूची देखें' : 'See the full list'}</a></Scene>)}
 
-  <span class="spot" id="construction"></span><span class="spot" id="dham"></span><span class="spot" id="dham-counter"></span>
-  <CategoryLinks lang={lang} only={['structural-steel', 'building-material', 'himachali-dham']} title={{ hi: 'लोहा, सीमेंट और धाम का राशन भी', en: 'Steel, cement and dham ration too' }} />
+  <span class="spot" id="dham"></span><span class="spot" id="dham-counter"></span>
+  <Scene id="dham" lang={lang}><h2><Both lang={lang} hi="हिमाचली धाम" en="Himachali dham" /></h2><p>{hi ? 'पूरे धाम का राशन, और भरने-छापने के लिए सूची।' : 'Ration for the whole dham, and a list to fill in and print.'}</p><a slot="more" class="more" href={to(lang, 'himachali-dham')}>{hi ? 'धाम में क्या-क्या लगता है' : 'What a dham needs'}</a></Scene>
+
+  <RouteMap lang={lang} id="location"><Fragment slot="spots"><span class="spot" id="delivery"></span><span class="spot" id="bulk"></span><span class="spot" id="order-builder"></span><span class="spot" id="brands"></span></Fragment></RouteMap>
+
+  <Reviews lang={lang} />
 </Layout>

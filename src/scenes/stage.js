@@ -54,8 +54,10 @@ export function makeStage({ canvas, box, sun = [6, 11, 7], size = 9, centre = [0
     if (slow > 110) { off = true; gl.forceContextLoss(); return; } // far too slow: the page goes back to the picture
     const busy = step(dt); framed(cam, w, h); if (alive) life(clock += dt); if (busy || !n && !live.drawn) { live.drawn = true; quick(busy); raf = requestAnimationFrame(tick); } else if (n < samples) { settle(); raf = requestAnimationFrame(tick); } else if (alive && !still) { show(1); raf = requestAnimationFrame(tick); } }
   function wake() { live.drawn = false; n = 0; if (!raf && seen && !off) { last = performance.now(); raf = requestAnimationFrame(tick); } }
-  const fit = () => { w = box.clientWidth; h = box.clientHeight; gl.setSize(w, h, false); const r = gl.getPixelRatio(); [live, shot, sum, next].forEach(t => t.setSize(w * r, h * r)); cam.aspect = w / h; cam.updateProjectionMatrix(); wake(); }; new ResizeObserver(fit).observe(box);
-  new IntersectionObserver((all) => { const e = all.at(-1), was = shown; seen = e.isIntersecting; shown = e.intersectionRatio > .4; if (seen && (!was || !raf)) wake(); }, { threshold: [.02, .45] }).observe(box);
+  // out of view a scene keeps only its last picture and gives the working memory back, so a page with many scenes fits on a phone
+  const buffers = (a, b) => [live, shot, sum, next].forEach((t) => t.setSize(a, b)), release = () => { buffers(4, 4); for (const { shadow } of [key, dome]) { shadow.map?.dispose(); shadow.map = null; } stale = true; };
+  const fit = () => { w = box.clientWidth; h = box.clientHeight; gl.setSize(w, h, false); const r = gl.getPixelRatio(); if (seen) buffers(w * r, h * r); cam.aspect = w / h; cam.updateProjectionMatrix(); wake(); }; new ResizeObserver(fit).observe(box);
+  new IntersectionObserver((all) => { const e = all.at(-1), was = shown; seen = e.isIntersecting; shown = e.intersectionRatio > .4; if (!seen) release(); else { const r = gl.getPixelRatio(); buffers(w * r, h * r); if (!was || !raf) wake(); } }, { threshold: [.02, .45] }).observe(box);
 
   // sideways drag turns the scene; up and down still scrolls the page
   let down = null; const ray = new Raycaster(), pt = new Vector2(), on = { drag() {}, tap() {} };
