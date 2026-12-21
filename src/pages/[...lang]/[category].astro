@@ -1,0 +1,21 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Scene from '../../components/site/Scene.astro';
+import ProductList from '../../components/site/ProductList.astro';
+import CategoryLinks from '../../components/site/CategoryLinks.astro';
+import { category, type Lang } from '../../data/products';
+import { CATEGORY_PAGES, type CategoryPage } from '../../data/pages';
+import { langPaths } from '../../lib/site';
+export const getStaticPaths = () => langPaths().flatMap(({ params, props }) => CATEGORY_PAGES.map((page) => ({ params: { ...params, category: page.id }, props: { ...props, page } })));
+const { lang, page } = Astro.props as { lang: Lang; page: CategoryPage };
+const hi = lang === 'hi', [first, ...rest] = page.scenes;
+---
+<Layout lang={lang} page={page.id} title={page.title[lang]} description={page.description[lang]} crumb={page.nav[lang]}>
+  <Scene id={first} lang={lang} first warm>
+    <h1>{page.h1[lang]}</h1><p>{page.lead[lang]}</p>
+    <a slot="more" class="more" href="#list">{hi ? 'पूरी सूची देखें' : 'See the full list'}</a>
+  </Scene>
+  {rest.map((id) => <Scene id={id} lang={lang} />)}
+  <ProductList lang={lang} categories={[category(page.id)]} title={page.listTitle[lang]} />
+  <CategoryLinks lang={lang} only={['kirana', 'cattle-feed', 'structural-steel', 'building-material', 'himachali-dham'].filter((id) => id !== page.id).slice(0, 3)} title={hi ? 'और क्या मिलता है' : 'What else we keep'} />
+</Layout>

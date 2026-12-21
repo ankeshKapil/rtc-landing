@@ -1,0 +1,42 @@
+---
+import type { Lang } from '../../data/products';
+import { CATEGORY_PAGES } from '../../data/pages';
+import { SHOP, to } from '../../lib/site';
+import Logo from './Logo.astro';
+interface Props { lang: Lang; page: string; other?: string }
+const { lang, page, other } = Astro.props;
+const hi = lang === 'hi';
+const links = [...CATEGORY_PAGES.map((c) => [c.id, c.nav[lang]]), ['himachali-dham', hi ? 'धाम' : 'Dham'], ['products', hi ? 'सारा सामान' : 'All products'], ['contact', hi ? 'दुकान' : 'Visit us']];
+---
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href={to(lang)}><Logo /><span>{hi ? SHOP.nameHi : SHOP.name}</span></a>
+    <nav class="site-nav" aria-label={hi ? 'मुख्य' : 'Main'}>
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16" /></svg><span>{hi ? 'मेन्यू' : 'Menu'}</span>
+      </button>
+      <ul id="site-menu" class="site-menu" popover="auto">
+        {links.map(([id, name]) => <li><a href={to(lang, id)} aria-current={id === page ? 'page' : undefined}>{name}</a></li>)}
+      </ul>
+    </nav>
+    {other && <a class="lang" href={other} hreflang={hi ? 'en' : 'hi'} lang={hi ? 'en' : 'hi'}>{hi ? 'English' : 'हिंदी'}</a>}
+  </div>
+</header>
+<script is:inline>
+  // One menu for every size: it sits in the header row when all links fit, and behind the Menu button when they do not.
+  (() => {
+    const head = document.querySelector('.site-header'), row = head.firstElementChild, menu = document.getElementById('site-menu');
+    const fit = () => {
+      const open = menu.matches(':popover-open');
+      head.classList.add('is-wide', 'is-measuring'); menu.removeAttribute('popover');
+      const wide = row.scrollWidth <= row.clientWidth;
+      head.classList.toggle('is-wide', wide);
+      if (!wide) { menu.setAttribute('popover', 'auto'); if (open) menu.showPopover(); }
+      requestAnimationFrame(() => head.classList.remove('is-measuring'));
+    };
+    fit();
+    let width = 0;
+    new ResizeObserver(() => { if (width !== row.clientWidth) { width = row.clientWidth; fit(); } }).observe(head);
+    document.fonts?.ready.then(fit);
+  })();
+</script>

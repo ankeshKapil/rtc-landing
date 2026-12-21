@@ -1,0 +1,38 @@
+---
+import { getImage } from 'astro:assets';
+import type { Lang } from '../../data/products';
+import { SCENES, type SceneId } from '../../data/scenes';
+import { askAbout } from '../../lib/site';
+interface Props { id: SceneId; lang: Lang; first?: boolean; warm?: boolean; heading?: 'h1' | 'h2' }
+const { id, lang, first = false, warm = false } = Astro.props;
+const words = SCENES[id], hi = lang === 'hi';
+const posters = import.meta.glob<{ default: ImageMetadata }>('../../assets/scenes/*.webp', { eager: true });
+const pieces = import.meta.glob<{ default: ImageMetadata }>('../../assets/pieces/*.webp', { eager: true });
+const poster = (n: string) => posters[`../../assets/scenes/${n}.webp`].default;
+const wide = await Promise.all([800, 1200].map((width) => getImage({ src: poster(id), width, format: 'webp', quality: 74 })));
+const tall = await Promise.all([480, 780].map((width) => getImage({ src: poster(id + '-m'), width, format: 'webp', quality: 70 })));
+const set = (a: typeof wide, w: number[]) => a.map((x, i) => `${x.src} ${w[i]}w`).join(', ');
+const said = JSON.stringify(Object.fromEntries([['none', [...words.hint[lang], askAbout(lang, words.ask[lang])]], ...words.kinds.map((k) => [k.id, [k.name.hi, k.text[lang], askAbout(lang, k.name[lang]), hi ? '' : k.name.en]])]));
+---
+<section class:list={['scene', { warm }]} id={'scene-' + id} data-scene={id} data-say={said}>
+  <div class="title">
+    <slot><h2 lang="hi">{words.title.hi}</h2>{!hi && <p>{words.title.en}</p>}</slot>
+  </div>
+  <div class="stage">
+    <picture>
+      <source media="(min-width: 900px)" srcset={set(wide, [800, 1200])} sizes="60vw" />
+      <img class="poster" src={tall[1].src} srcset={set(tall, [480, 780])} sizes="100vw" width="780" height="810" alt={words.alt[lang]} loading={first ? 'eager' : 'lazy'} fetchpriority={first ? 'high' : undefined} decoding="async" />
+    </picture>
+    <canvas aria-hidden="true"></canvas>
+  </div>
+  <div class="panel">
+    <div class="say" aria-live="polite"><p class="what">{words.hint[lang][0]}</p><p>{words.hint[lang][1]}</p></div>
+    <div class:list={['kinds', words.kinds.length > 6 ? 'four' : '']} style={`--n:${words.kinds.length === 8 ? 4 : words.kinds.length === 6 ? 3 : words.kinds.length}`}>
+      {words.kinds.map(async (k) => <button type="button" data-kind={k.id} aria-pressed="false"><img src={(await getImage({ src: pieces[`../../assets/pieces/${id}-${k.id}.webp`].default, width: 200, format: 'webp', quality: 72 })).src} width="200" height="164" alt="" loading="lazy" decoding="async" /><span lang="hi">{k.name.hi}</span>{!hi && <small>{k.name.en}</small>}</button>)}
+    </div>
+    <div class="go"><a class="ask" href={askAbout(lang, words.ask[lang])}>{hi ? 'WhatsApp पर पूछें' : 'Ask on WhatsApp'}</a><slot name="more" /></div>
+  </div>
+</section>
+<script>
+  import '../../scenes/client.js';
+</script>

@@ -1,0 +1,52 @@
+---
+import type { Category, Lang } from '../../data/products';
+import { whatsapp } from '../../lib/site';
+interface Props { lang: Lang; categories: Category[]; title?: string }
+const { lang, categories, title } = Astro.props;
+const hi = lang === 'hi', many = categories.length > 1;
+const alias: Record<string, string[]> = { kirana: ['grocery', 'karyana'], 'building-material': ['construction'] };
+---
+<section class="list wrap" id="list">
+  <div class="list-head">
+    {many ? <ul class="jump">{categories.map((c) => <li><a href={'#' + c.id}>{c[lang]}</a></li>)}</ul> : <h2>{title}</h2>}
+    <div class="find" hidden data-ask={whatsapp(hi ? 'नमस्ते, क्या आपके पास यह मिलेगा: ' : 'Hello, do you have this: ')}>
+      <label for="find">{hi ? 'सामान ढूंढें' : 'Find a product'}</label>
+      <input id="find" type="search" autocomplete="off" enterkeyhint="search" placeholder={hi ? 'जैसे राजमाह, चोकर, पाइप' : 'rajmah, chokar, pipe'} />
+      <p role="status"></p>
+    </div>
+  </div>
+  {categories.map((c) => (
+    <div class="category" id={many ? c.id : undefined}>
+      {many && (alias[c.id] ?? []).map((id) => <span id={id} class="spot" />)}
+      {many && <h2 class="category-name" lang="hi">{c.hi} {!hi && <span lang="en">{c.en}</span>}</h2>}
+      <ul class="jump">{c.groups.map((g) => <li><a href={'#' + g.id}>{g[lang]}</a></li>)}</ul>
+      {c.groups.map((g) => (
+        <div class="group" id={g.id}>
+          <h3 lang="hi">{g.hi} <span lang="en">{g.en}</span></h3>
+          <ul>{g.items.map((i) => <li><b lang="hi">{i.hi}</b> <span lang="en">{i.en}</span></li>)}</ul>
+        </div>
+      ))}
+    </div>
+  ))}
+</section>
+<script>
+  // Search works in Hindi or in English letters, and forgives spelling: "sarson tel" finds सरसों का तेल.
+  const SOUND: Record<string, string> = { क: 'k', ख: 'k', ग: 'g', घ: 'g', ङ: 'n', च: 'c', छ: 'c', ज: 'j', झ: 'j', ञ: 'n', ट: 't', ठ: 't', ड: 'd', ढ: 'd', ण: 'n', त: 't', थ: 't', द: 'd', ध: 'd', न: 'n', प: 'p', फ: 'f', ब: 'b', भ: 'b', म: 'm', य: '', र: 'r', ल: 'l', व: 'v', श: 's', ष: 's', स: 's', ह: '', 'ं': 'n', 'ँ': 'n' };
+  const plain = (s: string) => s.normalize('NFD').replace(/[\u093c\u0300-\u036f]/g, '').replace(/ँ/g, 'ं').toLowerCase();
+  const sound = (s: string) => [...plain(s).replace(/sh/g, 's').replace(/ph/g, 'f').replace(/w/g, 'v').replace(/[zx]/g, 'j').replace(/q|ck/g, 'k')].map((c) => (/[aeiouyh]/.test(c) ? '' : SOUND[c] ?? (/[a-z0-9]/.test(c) ? c : ''))).join('').replace(/(.)\1+/g, '$1');
+  const words = (s: string) => plain(s).split(/[\s(),.\/-]+/).filter(Boolean);
+
+  const find = document.querySelector<HTMLElement>('.find'), input = find?.querySelector('input'), status = find?.querySelector('p');
+  if (find && input && status) {
+    find.hidden = false; const hindi = document.documentElement.lang === 'hi';
+    const groups = [...document.querySelectorAll<HTMLElement>('.group')].map((el) => { const name = plain(el.firstElementChild!.textContent!); return { el, items: [...el.querySelectorAll('li')].map((li) => { const text = li.textContent!; return { li, text: plain(text) + ' ' + name, sounds: words(text).map(sound) }; }) }; });
+    const show = () => {
+      const asked = words(input.value); let n = 0;
+      for (const g of groups) { let any = false; for (const i of g.items) { const hit = asked.every((w) => { const s = sound(w); return i.text.includes(w) || (s.length > 1 && i.sounds.some((x) => x.startsWith(s))); }); i.li.hidden = !hit; if (hit) { any = true; n++; } } g.el.hidden = !any; }
+      document.querySelectorAll<HTMLElement>('.category').forEach((c) => { c.hidden = !c.querySelector('.group:not([hidden])'); }); document.querySelectorAll<HTMLElement>('.jump').forEach((j) => { j.hidden = asked.length > 0; });
+      status.replaceChildren(!asked.length ? '' : n ? (hindi ? `${n} मिले` : `${n} found`) : hindi ? 'सूची में नहीं मिला। ' : 'Not in the list. ');
+      if (asked.length && !n) { const a = document.createElement('a'); a.href = find.dataset.ask + encodeURIComponent(input.value.trim()); a.textContent = hindi ? 'WhatsApp पर पूछ लें' : 'Ask us on WhatsApp'; status.append(a); }
+    };
+    input.addEventListener('input', show); show();
+  }
+</script>

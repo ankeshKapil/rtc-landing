@@ -1,0 +1,22 @@
+---
+import type { Lang } from '../../data/products';
+import { CATEGORY_PAGES } from '../../data/pages';
+import { SHOP, to, whatsapp } from '../../lib/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const hi = lang === 'hi';
+const more = [['himachali-dham', hi ? 'हिमाचली धाम' : 'Himachali dham'], ['dham-list', hi ? 'धाम की सूची' : 'Dham list'], ['products', hi ? 'सारा सामान' : 'All products'], ['brands', hi ? 'ब्रांड' : 'Brands'], ['about', hi ? 'हमारे बारे में' : 'About us'], ['contact', hi ? 'दुकान पर आएं' : 'Visit us']];
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="shop">
+      <h2>{hi ? SHOP.nameHi : SHOP.name}</h2>
+      <address>{SHOP.address[lang]}</address>
+      <p>{SHOP.hours[lang]}</p>
+      <p><a href={whatsapp(hi ? 'नमस्ते' : 'Hello')}>WhatsApp {SHOP.phoneShown}</a><a href={`mailto:${SHOP.email}`}>{SHOP.email}</a><a href={SHOP.map}>{hi ? 'गूगल मैप पर रास्ता' : 'Directions on Google Maps'}</a></p>
+    </div>
+    <nav aria-label={hi ? 'सभी पेज' : 'All pages'}>
+      <ul>{CATEGORY_PAGES.map((c) => <li><a href={to(lang, c.id)}>{c.nav[lang]}</a></li>)}{more.map(([id, name]) => <li><a href={to(lang, id)}>{name}</a></li>)}</ul>
+    </nav>
+  </div>
+</footer>

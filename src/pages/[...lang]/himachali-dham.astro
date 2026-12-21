@@ -1,0 +1,24 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Scene from '../../components/site/Scene.astro';
+import CategoryLinks from '../../components/site/CategoryLinks.astro';
+import { DHAM_LIST } from '../../data/dham-list';
+import type { Lang } from '../../data/products';
+import { langPaths, to } from '../../lib/site';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const hi = lang === 'hi', name = (s: string) => { const m = s.match(/^(.*?) \((.*)\)$/); return m ? (hi ? m[1] : m[2]) : s; };
+---
+<Layout lang={lang} page="himachali-dham" crumb={hi ? 'हिमाचली धाम' : 'Himachali dham'}
+  title={hi ? 'हिमाचली धाम का राशन और सामान की सूची, हमीरपुर | रूप ट्रेडिंग कंपनी' : 'Himachali dham ration and item list, Hamirpur | Roop Trading Company'}
+  description={hi ? 'हिमाचली धाम के लिए राशन: चावल, चना, राजमाह, माह, देसी घी, मसाले और मेवे। सामान की पूरी सूची भरें और छापें।' : 'Ration for a Himachali dham: rice, chana, rajmah, maah, desi ghee, spices and dry fruit. Fill in and print the full item list.'}>
+  <Scene id="dham" lang={lang} first warm>
+    <h1>{hi ? 'हिमाचली धाम का पूरा राशन' : 'Ration for a Himachali dham'}</h1><p>{hi ? 'आप पकवाएं, सामान हमसे लें।' : 'Your botis cook, we supply the ration.'}</p>
+    <a slot="more" class="more" href={to(lang, 'dham-list')}>{hi ? 'सूची भरें और छापें' : 'Fill in and print the list'}</a>
+  </Scene>
+  <section class="index wrap">
+    <div><h2>{hi ? 'धाम में क्या-क्या लगता है' : 'What a dham needs'}</h2><a class="more" href="/Dham-List.pdf" download="Dham-list.pdf">{hi ? 'खाली सूची (PDF)' : 'Blank list (PDF, in Hindi)'}</a></div>
+    <ul>{DHAM_LIST.map((g) => <li><b>{g[lang]}</b> <span>{g.items.filter((i) => !i.startsWith('बीड़ी')).map(name).join(', ')}</span></li>)}</ul>
+  </section>
+  <CategoryLinks lang={lang} only={['kirana', 'cattle-feed', 'building-material']} title={hi ? 'और क्या मिलता है' : 'What else we keep'} />
+</Layout>

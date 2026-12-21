@@ -1,0 +1,15 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ProductList from '../../components/site/ProductList.astro';
+import { CATEGORIES, type Lang } from '../../data/products';
+import { langPaths } from '../../lib/site';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const hi = lang === 'hi';
+---
+<Layout lang={lang} page="products" bodyClass="plain" crumb={hi ? 'सारा सामान' : 'All products'}
+  title={hi ? 'सारा सामान: किराना, पशु आहार, स्टील, सीमेंट | रूप ट्रेडिंग कंपनी' : 'All products: kirana, cattle feed, steel, cement | Roop Trading Company'}
+  description={hi ? 'रूप ट्रेडिंग कंपनी, हमीरपुर में मिलने वाले हर सामान की सूची, हिंदी में। नाम से ढूंढें।' : 'Every kind of product at Roop Trading Company, Hamirpur, in English and Hindi. Search by name.'}>
+  <div class="page-head wrap"><h1>{hi ? 'सारा सामान' : 'All products'}</h1><p>{hi ? 'जो दुकान पर रहता है, नाम से। दाम के लिए WhatsApp करें या दुकान पर आएं।' : 'Everything we keep, by name. For prices, send a WhatsApp or visit the shop.'}</p></div>
+  <ProductList lang={lang} categories={CATEGORIES} />
+</Layout>

@@ -1,0 +1,43 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Scene from '../../components/site/Scene.astro';
+import CategoryLinks from '../../components/site/CategoryLinks.astro';
+import { category, type Lang } from '../../data/products';
+import { SHOP, to, langPaths } from '../../lib/site';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const hi = lang === 'hi', kirana = category('kirana'), feed = category('cattle-feed');
+const some = (g: (typeof kirana.groups)[number]) => g.items.slice(0, 4).map((i) => i[lang].replace(/ \(.*\)/, '')).join(', ');
+---
+<Layout lang={lang}
+  title={hi ? 'रूप ट्रेडिंग कंपनी, हमीरपुर: किराना, पशु आहार, स्टील, सीमेंट' : 'Roop Trading Company, Hamirpur: kirana, cattle feed, steel, cement'}
+  description={hi ? 'चौकी जमवालां, हमीरपुर (हिमाचल) में थोक और परचून दुकान। दाल-चावल, मसाले, पशु आहार, स्ट्रक्चरल स्टील, सीमेंट, सरिया और हिमाचली धाम का राशन।' : 'Wholesale and retail shop at Chowki Jamwalan, Hamirpur, Himachal Pradesh. Rice, dals, spices, cattle feed, structural steel, cement, TMT bars and dham ration.'}>
+  <span class="spot" id="products"></span><span class="spot" id="karyana"></span>
+  <Scene id="pulses" lang={lang} first warm>
+    <h1>{hi ? 'हमीरपुर में किराना, पशु आहार, स्टील और सीमेंट' : 'Kirana, cattle feed, steel and cement in Hamirpur'}</h1>
+    <p>{hi ? 'चौकी जमवालां की थोक और परचून दुकान' : 'Wholesale and retail at Chowki Jamwalan'}</p>
+  </Scene>
+
+  <section class="index wrap">
+    <div><h2>{hi ? 'किराना में क्या-क्या है' : 'What we keep in kirana'}</h2><a class="more" href={to(lang, 'kirana', '#list')}>{hi ? 'पूरी सूची देखें' : 'See the full list'}</a></div>
+    <ul>{kirana.groups.map((g) => <li><a href={to(lang, 'kirana', '#' + g.id)}><b lang="hi">{g.hi}{!hi && <i lang="en"> {g.en}</i>}</b> <span>{some(g)}</span></a></li>)}</ul>
+  </section>
+
+  <Scene id="spices" lang={lang}><h2 lang="hi">मसाले</h2><p>{hi ? 'साबुत और पिसे, दोनों' : 'Spices, whole and ground'}</p></Scene>
+
+  <span class="spot" id="feed"></span>
+  <Scene id="feed" lang={lang} warm><h2 lang="hi">पशु आहार</h2><p>{hi ? 'गाय, भैंस, बछड़े, बकरी और मुर्गी के लिए' : 'Cattle feed, and feed for calves, goats and poultry'}</p></Scene>
+  <section class="index wrap">
+    <div><h2>{hi ? 'पशु आहार में क्या-क्या है' : 'What we keep in cattle feed'}</h2><a class="more" href={to(lang, 'cattle-feed', '#list')}>{hi ? 'पूरी सूची देखें' : 'See the full list'}</a></div>
+    <ul>{feed.groups.map((g) => <li><a href={to(lang, 'cattle-feed', '#' + g.id)}><b lang="hi">{g.hi}{!hi && <i lang="en"> {g.en}</i>}</b> <span>{some(g)}</span></a></li>)}</ul>
+  </section>
+
+  <span class="spot" id="construction"></span><span class="spot" id="dham"></span><span class="spot" id="dham-counter"></span>
+  <CategoryLinks lang={lang} only={['structural-steel', 'building-material', 'himachali-dham']} title={hi ? 'लोहा, सीमेंट और धाम का राशन भी' : 'Steel, cement and dham ration too'} />
+
+  <section class="visit" id="location"><span class="spot" id="delivery"></span><span class="spot" id="bulk"></span><span class="spot" id="order-builder"></span><span class="spot" id="brands"></span>
+    <div class="wrap"><h2>{hi ? 'दुकान चौकी जमवालां में, SH-39 पर है' : 'The shop is on SH-39 at Chowki Jamwalan'}</h2>
+    <p>{SHOP.hours[lang]}{hi ? '। पूरे हमीरपुर ज़िले में सामान पहुंचाते हैं, भाड़ा अलग।' : '. We deliver across Hamirpur district for a charge.'}</p>
+    <p class="go"><a class="ask" href={SHOP.map}>{hi ? 'रास्ता देखें' : 'Get directions'}</a><a class="more" href={to(lang, 'products')}>{hi ? 'सारा सामान एक सूची में' : 'All products in one list'}</a></p></div>
+  </section>
+</Layout>

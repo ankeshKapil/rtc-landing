@@ -1,0 +1,21 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import type { Lang } from '../../data/products';
+import { langPaths, to } from '../../lib/site';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const hi = lang === 'hi';
+const rows = [
+  { id: 'bangur', hi: 'सीमेंट', en: 'Cement', brands: 'ACC, Bangur', link: to(lang, 'building-material', '#cement-tmt') },
+  { id: 'oil', hi: 'सरसों का तेल', en: 'Mustard oil', brands: 'P Mark, Rajdhani', link: to(lang, 'kirana', '#oil-ghee') },
+  { id: 'besan', hi: 'बेसन', en: 'Besan', brands: 'Rajdhani', link: to(lang, 'kirana', '#grains-flour') },
+  { id: 'rice', hi: 'चावल', en: 'Rice', brands: 'Jalani', link: to(lang, 'kirana', '#rice') },
+];
+---
+<Layout lang={lang} page="brands" bodyClass="plain" crumb={hi ? 'ब्रांड' : 'Brands'}
+  title={hi ? 'दुकान पर मिलने वाले ब्रांड | रूप ट्रेडिंग कंपनी, हमीरपुर' : 'Brands we keep | Roop Trading Company, Hamirpur'}
+  description={hi ? 'रूप ट्रेडिंग कंपनी, हमीरपुर में मिलने वाले कुछ ब्रांड: ACC, Bangur, P Mark, Rajdhani, Jalani।' : 'Some of the brands at Roop Trading Company, Hamirpur: ACC, Bangur, P Mark, Rajdhani, Jalani.'}>
+  <span class="spot" id="kamdhenu"></span><span class="spot" id="elephant"></span>
+  <div class="page-head wrap"><h1>{hi ? 'कुछ ब्रांड जो दुकान पर मिलते हैं' : 'Some brands you will find here'}</h1></div>
+  <dl class="facts wrap">{rows.map((r) => <div id={r.id}><dt><a href={r.link}>{r[lang]}</a></dt><dd lang="en">{r.brands}</dd></div>)}</dl>
+</Layout>
