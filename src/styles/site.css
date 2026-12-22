@@ -1,10 +1,10 @@
-/* Liquid glass: luminous, translucent, soft depth. Products carry the colour. */
-:root { color-scheme: light; --ink: #1a1d21; --soft: #5e666e; --line: rgba(0,0,0,.08); --go: #0a7a3f; --paper: #f4f5f7; --land: #f0ebe3; --side: 20px;
-  --glass: rgba(255,255,255,.55); --glass-border: rgba(255,255,255,.45); --glass-shadow: 0 2px 24px rgba(0,0,0,.06), 0 0 0 .5px rgba(255,255,255,.5) inset;
+/* Warm Himachali palette: earthy cream, terracotta, forest green. Products carry the colour. */
+:root { color-scheme: light; --ink: #2c1e10; --soft: #6b5a48; --line: rgba(60,40,20,.1); --go: #1a6b3a; --paper: #f5f0e8; --land: #ede5d6; --side: 20px;
+  --glass: rgba(255,250,240,.6); --glass-border: rgba(210,190,160,.35); --glass-shadow: 0 2px 24px rgba(60,40,10,.08), 0 0 0 .5px rgba(255,245,230,.5) inset;
   font: 400 17.5px/1.55 "SF Pro Display", "SF Pro", Anek, "Noto Sans Devanagari", "Kohinoor Devanagari", "Nirmala UI", system-ui, -apple-system, sans-serif; }
 *, ::before, ::after { box-sizing: border-box; min-width: 0; }
 html { scroll-padding-top: 20px; -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--paper); color: var(--ink); overflow-x: clip; background-image: radial-gradient(ellipse 120% 80% at 50% 0%, rgba(200,210,230,.25) 0%, transparent 70%); min-height: 100dvh; }
+body { margin: 0; background: var(--paper); color: var(--ink); overflow-x: clip; background-image: radial-gradient(ellipse 120% 80% at 50% 0%, rgba(210,185,140,.2) 0%, transparent 70%); min-height: 100dvh; }
 h1, h2, h3, h4, p, ul, dl, dd { margin: 0; padding: 0; } ul { list-style: none; } address { font-style: normal; }
 h1, h2 { font-weight: 600; letter-spacing: -.02em; line-height: 1.12; text-wrap: balance; }
 h1 { font-size: clamp(34px, 8.6vw, 56px); } h2 { font-size: clamp(29px, 7.4vw, 44px); }
@@ -31,7 +31,7 @@ img { display: block; max-width: 100%; height: auto; } button, input, textarea {
 .site-nav { order: 3; } .lang { order: 2; min-height: 48px; padding: 14px 4px 0; line-height: 1.3; }
 .menu-button { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 0 0 4px; border: 0; background: none; font-weight: 600; anchor-name: --menu; } .menu-button span { padding-top: 4px; }
 .menu-button svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.site-menu { position: fixed; inset: auto; top: 72px; top: calc(anchor(--menu bottom) + 6px); right: 12px; width: min(84vw, 340px); max-height: calc(100dvh - 90px); margin: 0; padding: 10px 0; overflow: auto; border: .5px solid var(--glass-border); border-radius: 16px; background: rgba(255,255,255,.72); backdrop-filter: saturate(1.5) blur(28px); -webkit-backdrop-filter: saturate(1.5) blur(28px); color: var(--ink); box-shadow: 0 8px 40px rgba(0,0,0,.12), 0 0 0 .5px rgba(255,255,255,.6) inset; }
+.site-menu { position: fixed; inset: auto; top: 72px; top: calc(anchor(--menu bottom) + 6px); right: 12px; width: min(84vw, 340px); max-height: calc(100dvh - 90px); margin: 0; padding: 10px 0; overflow: auto; border: .5px solid var(--glass-border); border-radius: 16px; background: rgba(255,248,235,.78); backdrop-filter: saturate(1.5) blur(28px); -webkit-backdrop-filter: saturate(1.5) blur(28px); color: var(--ink); box-shadow: 0 8px 40px rgba(40,25,5,.12), 0 0 0 .5px rgba(255,245,225,.6) inset; }
 .site-menu a { display: block; padding: 13px 22px 9px; font-size: 19px; line-height: 1.3; text-decoration: none; }
 .site-menu [aria-current] { font-weight: 650; text-decoration: underline; text-underline-offset: 7px; text-decoration-thickness: 2px; }
 .is-wide .menu-button { display: none; } .is-wide .lang { order: 4; }
@@ -39,9 +39,12 @@ img { display: block; max-width: 100%; height: auto; } button, input, textarea {
 .is-wide .site-menu a { padding: 13px 11px 9px; font-size: 17px; } .is-wide .site-menu a:hover { text-decoration: underline; }
 .is-measuring * { transition: none !important; }
 
+/* Himachali ribbon border between sections */
+main > :is(.scene, .index, .where, .reviews, .others):not(:first-child)::before { content: ""; display: block; width: 100%; height: 48px; background: url('/himachali-pattern.svg') repeat-x center; background-size: auto 48px; image-rendering: pixelated; }
+
 /* a product scene */
-.scene { position: relative; padding: 32px 0 34px; background: linear-gradient(180deg, rgba(220,225,232,.35), rgba(240,242,244,.6) 50%, var(--paper)); }
-.scene.warm { background: linear-gradient(180deg, rgba(230,228,220,.4), rgba(243,241,237,.6) 50%, var(--land)); } main > .scene:first-child, main > .spot:first-child ~ .scene:nth-of-type(1) { padding-top: 24px; }
+.scene { position: relative; padding: 32px 0 34px; background: linear-gradient(180deg, rgba(222,210,188,.3), rgba(242,236,224,.5) 50%, var(--paper)); }
+.scene.warm { background: linear-gradient(180deg, rgba(228,218,198,.35), rgba(240,234,220,.5) 50%, var(--land)); } main > .scene:first-child, main > .spot:first-child ~ .scene:nth-of-type(1) { padding-top: 24px; }
 .title { position: relative; z-index: 1; padding: 0 var(--side); pointer-events: none; } .title p { margin-top: 4px; color: var(--soft); font-size: clamp(18px, 4.8vw, 21px); line-height: 1.35; }
 .stage { position: relative; height: clamp(310px, 46svh, 480px); margin-top: -10px; }
 .stage canvas, .poster { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-mask: linear-gradient(#0000, #000 7%, #000 92%, #0000); mask: linear-gradient(#0000, #000 7%, #000 92%, #0000); }
@@ -55,13 +58,13 @@ img { display: block; max-width: 100%; height: auto; } button, input, textarea {
 .kinds [aria-pressed=true] { color: var(--ink); font-weight: 650; border-color: transparent; background: var(--glass); box-shadow: var(--glass-shadow); }
 
 /* the living store: a map model, with its places as buttons below */
-.scene.store { padding-bottom: 30px; background: linear-gradient(#e3e4d8, var(--land) 190px); }
+.scene.store { padding-bottom: 30px; background: linear-gradient(#e8e2d2, var(--land) 190px); }
 .store .stage { aspect-ratio: 780/810; height: auto; width: 100%; max-width: 600px; margin: 0 auto; }
 .store .stage canvas, .store .poster { -webkit-mask: linear-gradient(#0000, #000 9%, #000 93%, #0000); mask: linear-gradient(#0000, #000 9%, #000 93%, #0000); }
 .say .also { font-size: .84em; } .store .title h1 { font-size: clamp(28px, 7.6vw, 40px); } .store .say { min-height: 112px; } .places { --n: 4; } .places button { min-height: 60px; padding-top: 10px; color: var(--ink); }
 
 /* where the shop is */
-.where { background: linear-gradient(180deg, rgba(220,230,218,.4), #dfe5dc 30%); } .where figure { margin: 0; overflow: hidden; } .map { position: relative; aspect-ratio: 480/790; overflow: hidden; } .map img { position: absolute; left: -31.25%; top: -8.1%; width: 162.5%; max-width: none; height: 113.8%; } .where svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; } .where text { font-family: inherit; fill: var(--ink); } .where rect + text { fill: #fff; }
+.where { background: linear-gradient(180deg, rgba(218,210,190,.35), #ddd8c8 30%); } .where figure { margin: 0; overflow: hidden; } .map { position: relative; aspect-ratio: 480/790; overflow: hidden; } .map img { position: absolute; left: -31.25%; top: -8.1%; width: 162.5%; max-width: none; height: 113.8%; } .where svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; } .where text { font-family: inherit; fill: var(--ink); } .where rect + text { fill: #fff; }
 .halo { paint-order: stroke fill; stroke: #f3f6ef; stroke-width: 7px; stroke-linejoin: round; }
 .where figcaption { padding: 8px var(--side) 0; font-size: 14.5px; line-height: 1.4; color: var(--soft); }
 .where figcaption a { display: inline-block; padding: 13px 0 11px; } .how { padding: 24px var(--side) 44px; } .how ol { margin: 14px 0 0; padding: 0; list-style: none; counter-reset: s; } .how li { counter-increment: s; display: grid; grid-template-columns: 34px 1fr; padding: 11px 0 8px; border-top: 1px solid #c2ccc0; font-size: 20px; line-height: 1.35; } .how li::before { content: counter(s); font-weight: 650; } .how > p { margin-top: 10px; } .how .go { margin-top: 18px; }
@@ -72,7 +75,7 @@ img { display: block; max-width: 100%; height: auto; } button, input, textarea {
 }
 
 /* what customers wrote on Google */
-.reviews { padding: 44px var(--side) 48px; background: linear-gradient(180deg, rgba(240,235,225,.5), var(--land) 40%); }
+.reviews { padding: 44px var(--side) 48px; background: linear-gradient(180deg, rgba(235,225,205,.4), var(--land) 40%); }
 .num { display: flex; align-items: center; gap: 14px; margin: 8px 0 0; } .num b { font-size: 56px; line-height: 1; font-weight: 650; padding-top: .12em; } .stars { font-size: 27px; line-height: 1; letter-spacing: 2px; background: linear-gradient(90deg, #b96a00 var(--part), #cfc6b6 0); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .score .more { margin-top: 12px; } .rated { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; } .rated span { color: #b96a00; font-size: 21px; }
 .reviews ul { margin: 26px 0 0; padding: 0; list-style: none; display: grid; gap: 12px 24px; } .reviews li { padding: 18px 20px 14px; border-top: none; border-radius: 16px; background: rgba(255,255,255,.45); box-shadow: 0 2px 16px rgba(0,0,0,.04), 0 0 0 .5px rgba(255,255,255,.6) inset; } .reviews blockquote { margin: 0; } .reviews blockquote p { font-size: 22px; line-height: 1.3; font-weight: 600; } .reviews blockquote .same { margin-top: 2px; font-size: 18px; font-weight: 400; } .reviews .who { margin-top: 4px; color: var(--soft); }
@@ -103,7 +106,7 @@ img { display: block; max-width: 100%; height: auto; } button, input, textarea {
 .facts { padding-bottom: 48px; } .facts div { padding: 16px 0 13px; border-top: 1px solid var(--line); } .facts dt { color: var(--soft); } .facts dd { font-size: 22px; line-height: 1.35; overflow-wrap: anywhere; } .facts a { display: inline-block; min-height: 44px; padding-top: 8px; }
 .map { padding-bottom: 64px; } .map iframe { display: block; width: 100%; height: clamp(320px, 56svh, 520px); border: 0; border-radius: 12px; background: #dfe3e5; }
 
-.site-footer { padding: 44px 0 56px; background: linear-gradient(180deg, #1e2228, #15181b); color: #e8eaec; } .site-footer h2 { font-size: 27px; margin-bottom: 8px; } .site-footer .shop a { display: block; width: fit-content; padding: 13px 0 6px; }
+.site-footer { padding: 44px 0 56px; background: linear-gradient(180deg, #2c2218, #1a1410); color: #ece5da; } .site-footer h2 { font-size: 27px; margin-bottom: 8px; } .site-footer .shop a { display: block; width: fit-content; padding: 13px 0 6px; }
 .site-footer nav { margin-top: 24px; } .site-footer ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; } .site-footer li a { display: block; padding: 13px 0 7px; line-height: 1.35; text-decoration: none; } .site-footer a:hover { text-decoration: underline; }
 
 /* dham list */
