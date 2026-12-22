@@ -1,4 +1,5 @@
 // Connects each scene section on the page to its 3D scene. The picture, texts and product buttons work without it.
+import { settled } from './quiet.js';
 const load = { store: () => import('./store.js'), pulses: () => import('./pulses.js'), spices: () => import('./spices.js'), feed: () => import('./feed.js'), steel: () => import('./steel.js'), cement: () => import('./cement.js'), dham: () => import('./dham.js') };
 // Without a graphics chip the browser draws 3D on the processor, which freezes the page. Google's test machines are like that. They keep the picture.
 const chip = (canvas) => { try { const gl = canvas.getContext('webgl2', { failIfMajorPerformanceCaveat: true }), info = gl?.getExtension('WEBGL_debug_renderer_info'), name = gl ? String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)) : 'none'; gl?.getExtension('WEBGL_lose_context')?.loseContext(); return name; } catch { return 'none'; } };
@@ -28,8 +29,11 @@ document.querySelectorAll('[data-scene]').forEach((root) => {
     if (!(await canDraw())) return;
     try {
       const { mount } = await load[root.dataset.scene]();
+      await settled(); // building a scene takes a moment, so not in the middle of a scroll
       await new Promise((ok) => (window.requestIdleCallback ? requestIdleCallback(ok, { timeout: 600 }) : setTimeout(ok, 60)));
-      const early = kind, scene = await mount(root); live = true; root.classList.add('live'); if (early !== 'none') scene.select(early);
+      const scene = await mount(root);
+      // it shows once its first frame is drawn, which needs it in view; the next scene does not wait for that
+      scene.ready.then(() => { live = true; root.classList.add('live'); if (kind !== 'none') scene.select(kind); });
       root.querySelector('canvas').addEventListener('webglcontextlost', () => { live = false; root.classList.remove('live'); });
     } catch (e) { console.warn('Showing the picture instead of the 3D scene:', e); }
   };

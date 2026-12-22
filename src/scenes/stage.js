@@ -4,13 +4,16 @@
 import { Scene, PerspectiveCamera, CylinderGeometry, Float32BufferAttribute, WebGLRenderer, HemisphereLight, DirectionalLight, WebGLRenderTarget, HalfFloatType, ShaderMaterial, Mesh, PlaneGeometry, OrthographicCamera, NoBlending, NeutralToneMapping, PMREMGenerator, MeshBasicMaterial, SphereGeometry, Color, DepthTexture, AlwaysDepth, BackSide, DoubleSide, PCFShadowMap, Vector3, Vector2, Raycaster, ShadowMaterial } from 'three';
 
 import { bell } from './surface.js';
+import { scrolling } from './quiet.js';
 
 export const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
 
 export function makeStage({ canvas, box, sun = [6, 11, 7], size = 9, centre = [0, 1.6, 0], samples = 96, exposure = 1, alive = false }) {
   const gl = new WebGLRenderer({ canvas, alpha: true, antialias: alive, powerPreference: 'low-power' });
-  gl.setPixelRatio(Math.min(devicePixelRatio, 2)); gl.setClearColor(0, 0);
+  // sharp on phone screens (up to 3x), but never more than about 1.3 million pixels, so big screens stay at 2x
+  const sharpness = () => Math.min(devicePixelRatio, Math.max(2, Math.min(3, Math.sqrt(1.3e6 / Math.max(1, box.clientWidth * box.clientHeight)))));
+  gl.setPixelRatio(sharpness()); gl.setClearColor(0, 0); gl.debug.checkShaderErrors = false;
   gl.toneMapping = NeutralToneMapping; gl.toneMappingExposure = exposure;
   gl.shadowMap.enabled = true; gl.shadowMap.type = PCFShadowMap; gl.shadowMap.autoUpdate = false;
   const scene = new Scene(), cam = new PerspectiveCamera(28, 1, .5, 120), mid = new Vector3(...centre);
@@ -49,14 +52,18 @@ export function makeStage({ canvas, box, sun = [6, 11, 7], size = 9, centre = [0
   function quick(what) { if (what > 1 || stale) { moving(); gl.shadowMap.needsUpdate = true; stale = false; } gl.setRenderTarget(live); gl.clear(); gl.render(scene, cam); n = 0; show(0); }
   function settle() { n++; stale = true; sampled(n); cam.setViewOffset(w, h, halton(n, 2) - .5, halton(n, 3) - .5, w, h); gl.shadowMap.needsUpdate = true; gl.setRenderTarget(shot); gl.clear(); gl.render(scene, cam); cam.clearViewOffset();
     mix2.uniforms.a.value = sum.texture; mix2.uniforms.b.value = shot.texture; mix2.uniforms.k.value = 1 / n; pass(mix2, next); [sum, next] = [next, sum]; const k = Math.min(1, Math.max(0, (n - 10) / 26)); show(k * k * (3 - 2 * k)); }
-  function tick(now) { raf = 0; if (!seen || off) return; const gap = now - last, dt = Math.min(.1, gap / 1000); last = now; slow += (Math.min(gap, 200) - slow) * .06;
-    if (slow > 34 && !lite) { lite = true; samples = 48; gl.setPixelRatio(Math.min(devicePixelRatio, 1.4)); fit(); } // slower phone: fewer, smaller frames
+  // the shaders are compiled in the background before the first frame; compiling them while drawing freezes the page
+  let compiled = null, ok; const ready = new Promise((r) => ok = r);
+  const prepare = () => { gl.setRenderTarget(live); compiled = gl.compileAsync(scene, cam).then(() => { gl.setRenderTarget(null); return alive && gl.compileAsync(movers, cam); }).catch(() => {}).then(() => { compiled = true; wake(); }); };
+  function tick(now) { raf = 0; if (!seen || off) return; if (compiled !== true) { compiled ?? prepare(); return; } const gap = now - last, dt = Math.min(.1, gap / 1000); last = now; slow += (Math.min(gap, 200) - slow) * .06;
+    if (slow > 34 && !lite) { lite = true; samples = 48; gl.setPixelRatio(Math.min(devicePixelRatio, 2)); fit(); } // slower phone: fewer frames, and no sharper than 2x
     if (slow > 110) { off = true; gl.forceContextLoss(); return; } // far too slow: the page goes back to the picture
-    const busy = step(dt); framed(cam, w, h); if (alive) life(clock += dt); if (busy || !n && !live.drawn) { live.drawn = true; quick(busy); raf = requestAnimationFrame(tick); } else if (n < samples) { settle(); raf = requestAnimationFrame(tick); } else if (alive && !still) { show(1); raf = requestAnimationFrame(tick); } }
+    const busy = step(dt); framed(cam, w, h); if (alive) life(clock += dt); if (busy || !n && !live.drawn) { live.drawn = true; quick(busy); ok(); raf = requestAnimationFrame(tick); } else if (n < samples && scrolling()) raf = requestAnimationFrame(tick); // the soft light waits while the page scrolls
+    else if (n < samples) { settle(); raf = requestAnimationFrame(tick); } else if (alive && !still) { show(1); raf = requestAnimationFrame(tick); } }
   function wake() { live.drawn = false; n = 0; if (!raf && seen && !off) { last = performance.now(); raf = requestAnimationFrame(tick); } }
   // out of view a scene keeps only its last picture and gives the working memory back, so a page with many scenes fits on a phone
   const buffers = (a, b) => [live, shot, sum, next].forEach((t) => t.setSize(a, b)), release = () => { buffers(4, 4); for (const { shadow } of [key, dome]) { shadow.map?.dispose(); shadow.map = null; } stale = true; };
-  const fit = () => { w = box.clientWidth; h = box.clientHeight; gl.setSize(w, h, false); const r = gl.getPixelRatio(); if (seen) buffers(w * r, h * r); cam.aspect = w / h; cam.updateProjectionMatrix(); wake(); }; new ResizeObserver(fit).observe(box);
+  const fit = () => { w = box.clientWidth; h = box.clientHeight; if (!lite) gl.setPixelRatio(sharpness()); gl.setSize(w, h, false); const r = gl.getPixelRatio(); if (seen) buffers(w * r, h * r); cam.aspect = w / h; cam.updateProjectionMatrix(); wake(); }; new ResizeObserver(fit).observe(box);
   new IntersectionObserver((all) => { const e = all.at(-1), was = shown; seen = e.isIntersecting; shown = e.intersectionRatio > .4; if (!seen) release(); else { const r = gl.getPixelRatio(); buffers(w * r, h * r); if (!was || !raf) wake(); } }, { threshold: [.02, .45] }).observe(box);
 
   // sideways drag turns the scene; up and down still scrolls the page
@@ -66,7 +73,7 @@ export function makeStage({ canvas, box, sun = [6, 11, 7], size = 9, centre = [0
   addEventListener('pointercancel', () => down = null);
   addEventListener('pointerup', e => { const d = down; down = null; if (!d || e.target !== canvas || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8) return; const r = canvas.getBoundingClientRect(); pt.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); ray.setFromCamera(pt, cam); on.tap(ray); });
   const shade = new ShadowMaterial({ color: 0x1c222b, opacity: .5 });
-  return { lights: { key, dome, hemi }, movers, studio, get chrome() { return chrome(); }, gl, scene, cam, wake, on, shade, onStep: f => step = f, onFrame: f => framed = f, onLife: f => life = f, shown: () => shown, state: () => ({ n, samples, lite, slow }) };
+  return { lights: { key, dome, hemi }, movers, studio, get chrome() { return chrome(); }, gl, scene, cam, wake, on, ready, shade, onStep: f => step = f, onFrame: f => framed = f, onLife: f => life = f, shown: () => shown, state: () => ({ n, samples, lite, slow }) };
 }
 
 // Camera, tapping and product buttons, shared by every scene. The animation plays by itself, once, when the scene comes into view; a `ready` scene starts complete.
@@ -83,5 +90,5 @@ export function rig({ st, root, views, distance, hit, change = () => {}, progres
     return change(sel, k) ? 2 : busy; });
   root.querySelectorAll('[data-kind]').forEach(b => b.addEventListener('click', () => select(b.dataset.kind)));
   progress(prog = still ? 1 : 0); st.wake();
-  return { state: st.state, select, set: (p) => { auto = false; aim = p; st.wake(); } };
+  return { state: st.state, ready: st.ready, select, set: (p) => { auto = false; aim = p; st.wake(); } };
 }

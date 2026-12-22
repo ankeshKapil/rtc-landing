@@ -11,7 +11,7 @@ const posters = import.meta.glob<{ default: ImageMetadata }>('../../assets/scene
 const pieces = import.meta.glob<{ default: ImageMetadata }>('../../assets/pieces/*.webp', { eager: true });
 const poster = (n: string) => posters[`../../assets/scenes/${n}.webp`].default;
 const wide = await Promise.all([800, 1200].map((width) => getImage({ src: poster(id), width, format: 'webp', quality: 74 })));
-const tall = await Promise.all([480, 780].map((width) => getImage({ src: poster(id + '-m'), width, format: 'webp', quality: 70 })));
+const tall = await Promise.all([480, 780, 1170].map((width) => getImage({ src: poster(id + '-m'), width, format: 'webp', quality: 70 })));
 const set = (a: typeof wide, w: number[]) => a.map((x, i) => `${x.src} ${w[i]}w`).join(', ');
 const said = JSON.stringify(Object.fromEntries([['none', [...words.hint[lang], askAbout(lang, words.ask[lang]), hi ? '' : words.hint.hi[0]]], ...words.kinds.map((k) => [k.id, [k.name[lang], k.text[lang], askAbout(lang, k.name[lang]), hi ? '' : k.name.hi]])]));
 ---
@@ -22,7 +22,7 @@ const said = JSON.stringify(Object.fromEntries([['none', [...words.hint[lang], a
   <div class="stage">
     <picture>
       <source media="(min-width: 900px)" srcset={set(wide, [800, 1200])} sizes="60vw" />
-      <img class="poster" src={tall[1].src} srcset={set(tall, [480, 780])} sizes="100vw" width="780" height="810" alt={words.alt[lang]} loading={first ? 'eager' : 'lazy'} fetchpriority={first ? 'high' : undefined} decoding="async" />
+      <img class="poster" src={tall[1].src} srcset={set(tall, [480, 780, 1170])} sizes="100vw" width="780" height="810" alt={words.alt[lang]} loading={first ? 'eager' : 'lazy'} fetchpriority={first ? 'high' : undefined} decoding="async" />
     </picture>
     <canvas aria-hidden="true"></canvas>
   </div>

@@ -11,7 +11,7 @@ import { SHOP, askAbout, to } from '../../lib/site';
 interface Props { lang: Lang }
 const { lang } = Astro.props, hi = lang === 'hi';
 const sized = (src: ImageMetadata, sizes: number[], quality: number) => Promise.all(sizes.map((width) => getImage({ src, width, format: 'webp', quality })));
-const wide = await sized(wideImg, [840, 1260], 72), tall = await sized(tallImg, [480, 780], 66);
+const wide = await sized(wideImg, [840, 1260], 72), tall = await sized(tallImg, [480, 780, 1170], 64);
 const all = { label: hi ? 'सारा सामान देखें' : 'See all products', href: to(lang, 'products') };
 const list = (page: string) => { const c = CATEGORY_PAGES.find((p) => p.id === page); return c ? { label: hi ? `${c.nav.hi} की सूची` : `${c.nav.en} list`, href: to(lang, page) } : all; };
 const ask = askAbout(lang, hi ? 'सामान' : 'a product');
@@ -22,7 +22,7 @@ const said = JSON.stringify(Object.fromEntries([['none', [...STORE_HINT[lang], a
   <div class="stage">
     <picture>
       <source media="(min-width: 900px)" srcset={`${wide[0].src} 840w, ${wide[1].src} 1260w`} sizes="65vw" width="840" height="800" />
-      <img class="poster" src={tall[1].src} srcset={`${tall[0].src} 480w, ${tall[1].src} 780w`} sizes="(min-width: 600px) 600px, 100vw" width="780" height="810" alt={STORE_ALT[lang]} fetchpriority="high" decoding="async" />
+      <img class="poster" src={tall[1].src} srcset={`${tall[0].src} 480w, ${tall[1].src} 780w, ${tall[2].src} 1170w`} sizes="(min-width: 600px) 600px, 100vw" width="780" height="810" alt={STORE_ALT[lang]} fetchpriority="high" decoding="async" />
     </picture>
     <canvas aria-hidden="true"></canvas>
   </div>
