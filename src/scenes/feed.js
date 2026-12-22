@@ -1,21 +1,11 @@
 // Cattle feed: six iron pans fill up, with an open jute sack behind them.
-import { Group, Mesh, MeshStandardMaterial, BufferGeometry, Float32BufferAttribute, DoubleSide } from 'three';
+import { Group, Mesh, MeshStandardMaterial, DoubleSide } from 'three';
 import { makeStage, rig } from './stage.js';
-import { spangle, jute, fbm, noise } from './surface.js';
+import { spangle, jute } from './surface.js';
 import { KIND } from './grains.js';
-import { heap, lathe, place, floor, span } from './heap.js';
+import { heap, lathe, place, floor, span, sack } from './heap.js';
 
 const P = Math.PI, PAN = [[0, .05], [.62, .05], [.9, .12], [1.12, .27], [1.24, .47], [1.27, .5], [1.31, .5], [1.325, .475], [1.31, .455], [1.275, .46], [1.15, .24], [.92, .08], [.64, .005], [0, 0]];
-
-/** An open jute sack: full below, creased towards the mouth, the edge rolled outward so its inside shows. */
-function sack(r, high) {
-  const rows = 64, turn = 50, seg = 120, spot = (i, j) => { const t = i / rows, body = Math.min(1, t / (turn / rows)), roll = Math.max(0, (i - turn) / (rows - turn)), a0 = roll * P * 1.7, a = j / seg * P * 2, u = j / seg;
-    const belly = .8 + .26 * Math.sin(Math.min(1, body * 1.16) * P * .62) - .1 * body ** 5, foot = Math.min(1, .72 + body * 3.2), sq = 1 + .07 * Math.cos(a * 4 + .5), crease = (fbm(u, .3 + t * .12, 10, 3, 3) - .5) * .2 * body ** 1.5 + (noise(u, t * .6, 6, 8) - .5) * .12;
-    const q = r * belly * foot * sq * (1 + crease * (1 - roll * .4)) + (roll ? .13 - Math.cos(a0) * .13 : 0); return [Math.cos(a) * q, Math.max(.01, body * high + Math.sin(a0) * .13 + (noise(u, .5, 7, 5) - .5) * .12 * body), Math.sin(a) * q * .86]; };
-  return [[0, turn, false], [turn, rows, true]].map(([from, to, inside]) => { const p = [], uv = [], ix = []; for (let i = from; i <= to; i++) for (let j = 0; j <= seg; j++) { p.push(...spot(i, j)); uv.push(j / seg * 5, i / rows * 2.6); if (i < to && j < seg) { const k = (i - from) * (seg + 1) + j, d = k + seg + 1; ix.push(...(inside ? [k, k + 1, d, k + 1, d + 1, d] : [k, d, k + 1, k + 1, d, d + 1])); } }
-    const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(p, 3)); g.setAttribute('uv', new Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals();
-    const n = g.attributes.normal; for (let i = 0; i <= to - from; i++) { const a = i * (seg + 1), b = a + seg, x = n.getX(a) + n.getX(b), y = n.getY(a) + n.getY(b), z = n.getZ(a) + n.getZ(b), l = Math.hypot(x, y, z); n.setXYZ(a, x / l, y / l, z / l); n.setXYZ(b, x / l, y / l, z / l); } return g; });
-}
 
 export function mount(root) {
   const st = makeStage({ canvas: root.querySelector('canvas'), box: root.querySelector('.stage'), sun: [-6, 10, 4], size: 6, centre: [0, .5, -.8], exposure: .82 }), all = new Group(), heaps = []; st.scene.add(all); floor(st, 24);

@@ -9,8 +9,8 @@ const kind = (id: string, hi: string, en: string, textHi: string, textEn: string
 export const SCENES: Record<SceneId, SceneWords> = {
   pulses: {
     title: { hi: 'चावल और दालें', en: 'Rice and pulses' }, ask: { hi: 'चावल और दालों', en: 'rice and pulses' },
-    alt: { hi: 'स्टील की चार कटोरियों में राजमाह, काबुली चना, साबुत मूंग और चावल', en: 'Four steel bowls filled with rajmah, kabuli chana, whole moong and rice' },
-    hint: { hi: ['दाना पास से देखें', 'किसी कटोरी को छुएं, या उंगली से घुमाएं।'], en: ['See the grain up close', 'Tap a bowl to go closer, or drag to turn.'] },
+    alt: { hi: 'किराने की दुकान: खुले बोरों में दालें और चावल, रैक पर सामान, पैकिंग टेबल पर काम', en: 'Kirana shop: open sacks of pulses and rice, grocery racks, workers packing bags' },
+    hint: { hi: ['दुकान को पास से देखें', 'किसी चीज़ को छुएं, या उंगली से घुमाएं।'], en: ['Look around the shop', 'Tap a sack to look closer, or drag to turn.'] },
     kinds: [
       kind('rajma', 'राजमाह', 'Rajmah', 'राजमाह का मदरा हो या घर के राजमाह-चावल।', 'Kidney beans for rajmah madra and everyday rajmah chawal.'),
       kind('chana', 'काबुली चना', 'Kabuli chana', 'छोले और चने के मदरे के लिए। बारीक, मीडियम और डॉलर।', 'White chickpeas for chole and chana madra. Small, medium and dollar size.'),
