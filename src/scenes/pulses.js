@@ -72,6 +72,10 @@ export async function mount(root) {
    // extra floor filler
    [-2.0, 0, 4.4], [-3.0, 0, 4.0], [-4.2, 0, 3.6], [-5.5, 0, 3.8],
    [.6, 0, 4.6], [1.8, 0, 4.4], [3.0, 0, 4.2],
+   // where baskets were
+   [-.8, 0, 2.2], [-.3, 0, 2.5], [-.55, .62, 2.35],
+   [3.6, 0, 3.0], [3.9, 0, 3.3], [3.75, .62, 3.15],
+   [-3.4, 0, 3.8], [-3.7, 0, 4.1], [-3.55, .62, 3.95],
   ].forEach(([x, y, z]) => tied.push([x, y + .32, z, ['#c8b68a', '#b5a378', '#d1c098', '#a89060'][Math.floor(rnd() * 4)], rnd() * P * 2, .54, .62, .44]));
   all.add(many(new RoundedBoxGeometry(.92, .58, .66, 2, .2), cloth, tied));
 
@@ -93,11 +97,6 @@ export async function mount(root) {
   });
   all.add(many(new RoundedBoxGeometry(.5, .76, .32, 2, .07), soft.clone(), atta), many(new RoundedBoxGeometry(.42, .82, .42, 2, .03), shine, tins), many(new CylinderGeometry(.09, .1, .82, 14), glossy, bottles), many(new BoxGeometry(.3, .62, .22), glossy.clone(), boxes), many(new BoxGeometry(.9, .82, .9), soft.clone(), cartons), many(new RoundedBoxGeometry(.6, .5, .6, 2, .18), cloth, packs));
 
-  // ---- plastic baskets and containers on the floor
-  const basket = new MeshStandardMaterial({ color: 0x3a7a4a, roughness: .6 });
-  [[-.8, 2.2, .6], [3.6, 3.0, .5], [-3.4, 3.8, .55]].forEach(([x, z, s]) => { const b = new Mesh(new CylinderGeometry(s * .9, s, .7, 16, 1, true), basket); b.position.set(x, .35, z); b.castShadow = b.receiveShadow = true; all.add(b);
-    const fill = []; for (let j = 0; j < 14; j++) { const a = rnd() * P * 2, r = rnd() * s * .65; fill.push([x + Math.cos(a) * r, .55 + rnd() * .15, z + Math.sin(a) * r, ['#c79553', '#a87940', '#8b6230'][Math.floor(rnd() * 3)], rnd() * P]); }
-    all.add(many(new BoxGeometry(.18, .14, .14), soft.clone(), fill)); });
   await breathe();
 
   // ---- the packing table: a scale, bags being filled, and finished one-kilo bags stacked up
