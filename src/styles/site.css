@@ -120,7 +120,7 @@ img { display: block; max-width: 100%; height: auto; } button, input, textarea {
   .panel { display: flex; flex-direction: column; } .say, .store .say { order: 1; min-height: 0; margin-top: 12px; } .panel .go { order: 2; }
   .say .also, .how li .also, .how p:has(.rated), .index li a > span, .others a > span, .category > .jump { display: none; } .scene:not(.store):not(:has([aria-pressed=true])) .what { display: none; }
   .index ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; } .index b { font-size: 18px; } .index b .also { display: block; font-size: 16px; }
-  .group, .index { scroll-margin-top: 0; } .group { padding: 0; } .group h3 { font-size: 20px; } .group ul { margin: 4px 0 20px; } .group ul[hidden] { margin: 0; }
+  .group, .index { scroll-margin-top: 0; } .group { padding: 14px 14px 16px; } .group h3 { font-size: 20px; } .group ul { margin: 4px 0 20px; } .group ul[hidden] { margin: 0; }
   .others ul { gap: 14px; } .others a { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 16px; align-items: center; } .others b { margin: 0; font-size: 21px; } .others b .also { display: block; font-size: 17px; }
 }
 /* narrow phones, and phones set to show everything larger */
