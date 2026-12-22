@@ -1,7 +1,7 @@
 // Kirana: open wholesale sacks of rajmah, kabuli chana, whole moong and rice in front, racks of groceries behind, and a
 // packing table where dal is weighed out of a big sack into small bags that are carried to the racks.
 import { Group, Mesh, InstancedMesh, MeshStandardMaterial, MeshBasicMaterial, BoxGeometry, CylinderGeometry, PlaneGeometry, CanvasTexture, Color, Matrix4, Vector3, Quaternion, Euler, DoubleSide } from 'three';
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';  // still used by racks and packing table
 import { makeStage, rig, still } from './stage.js';
 import { KIND } from './grains.js';
 import { jute, rnd } from './surface.js';
@@ -43,42 +43,49 @@ export async function mount(root) {
     sack(r, high).forEach((s) => g.add(place(new Mesh(s, cloth), k, 0, 0, 0))); const h = heap(k, KIND[k], { x: 0, z: 0, y: high - .22, radius: r * .82, dome: .28, count: Math.min(KIND[k].n, 200), env: st.studio }); h.add.forEach((m) => g.add(m)); all.add(g); heaps.push([h, .12 + i * .06, .48 + i * .06]); });
   await breathe();
 
-  // ---- closed/tied sacks filling every gap on the floor
-  const tied = [];
-  [// stacks behind left sacks
-   [-6.2, 0, 1.6], [-5.6, 0, 1.9], [-5.9, .62, 1.75],
-   // stack near packing table
-   [1.8, 0, 3.4], [2.5, 0, 3.6], [2.1, .62, 3.5],
-   // right of moong
-   [-1.6, 0, 3.8], [-0.9, 0, 3.6], [-.2, 0, 4.0],
-   // stacks far right
-   [4.6, 0, 2.8], [5.1, 0, 2.5], [4.85, .62, 2.65], [4.2, 0, 3.4], [3.5, 0, 3.8],
-   // near wholesale sack
-   [5.6, 0, .2], [5.3, 0, -.5], [6.1, 0, -.9], [5.8, 0, .9],
-   // in front of racks, left side
-   [-5.2, 0, -1.8], [-4.5, 0, -2.1], [-5.0, .62, -1.95],
-   // in front of racks, right side
-   [1.6, 0, -2.0], [2.3, 0, -2.3], [1.9, .62, -2.1],
-   // far left front
-   [-7, 0, 2.8], [-6.6, 0, 3.4], [-7, .62, 3.1],
-   // between sacks, left gaps
-   [-5.8, 0, .0], [-6.8, 0, 1.0],
-   // center floor
-   [-.3, 0, 1.6], [.4, 0, 2.6], [-.8, 0, 4.4],
-   // around packing table
-   [4.0, 0, 1.8], [3.4, 0, .0], [4.5, 0, -.3],
-   // behind open sacks, right
-   [2.0, 0, 2.2], [1.0, 0, 4.2],
-   // extra floor filler
-   [-2.0, 0, 4.4], [-3.0, 0, 4.0], [-4.2, 0, 3.6], [-5.5, 0, 3.8],
-   [.6, 0, 4.6], [1.8, 0, 4.4], [3.0, 0, 4.2],
-   // where baskets were
-   [-.8, 0, 2.2], [-.3, 0, 2.5], [-.55, .62, 2.35],
-   [3.6, 0, 3.0], [3.9, 0, 3.3], [3.75, .62, 3.15],
-   [-3.4, 0, 3.8], [-3.7, 0, 4.1], [-3.55, .62, 3.95],
-  ].forEach(([x, y, z]) => tied.push([x, y + .32, z, ['#c8b68a', '#b5a378', '#d1c098', '#a89060'][Math.floor(rnd() * 4)], rnd() * P * 2, .54, .62, .44]));
-  all.add(many(new RoundedBoxGeometry(.92, .58, .66, 2, .2), cloth, tied));
-
+  // ---- more open sacks filling every remaining gap on the floor
+  const fill = [
+    ['rajma',     -6.2, 1.6,  1.1, .78],
+    ['chana',     -5.6, 1.9,  2.0, .74],
+    ['rice',       1.8, 3.4,  .5,  .76],
+    ['moong',      2.5, 3.6,  1.8, .72],
+    ['jeera',     -1.6, 3.8,  .7,  .75],
+    ['dhania',    -0.9, 3.6,  2.5, .73],
+    ['rai',        4.6, 2.8,  1.3, .77],
+    ['kalimirch',  5.1, 2.5,  .2,  .7],
+    ['chana',      4.2, 3.4,  2.8, .74],
+    ['rice',       5.6, .2,   1.6, .76],
+    ['rajma',      5.3, -.5,  .9,  .73],
+    ['moong',     -5.2,-1.8,  2.2, .75],
+    ['jeera',      1.6,-2.0,  .3,  .72],
+    ['elaichi',   -7.0, 2.8,  1.5, .7],
+    ['chokar',    -6.6, 3.4,  .8,  .73],
+    ['dhania',    -5.8, .0,   2.1, .76],
+    ['rai',       -6.8, 1.0,  .4,  .71],
+    ['chana',      -.3, 1.6,  1.9, .74],
+    ['rajma',       .4, 2.6,  .6,  .72],
+    ['rice',       4.0, 1.8,  2.4, .75],
+    ['moong',      3.4, .0,   1.1, .73],
+    ['jeera',      2.0, 2.2,  .2,  .71],
+    ['kalimirch', -2.0, 4.4,  1.7, .7],
+    ['elaichi',   -3.0, 4.0,  .5,  .72],
+    ['chokar',    -4.2, 3.6,  2.3, .74],
+    ['dhania',    -5.5, 3.8,  1.0, .71],
+    ['rice',        .6, 4.6,  .8,  .73],
+    ['rajma',      1.8, 4.4,  2.6, .75],
+    ['chana',      3.0, 4.2,  1.4, .72],
+    ['moong',      -.8, 2.2,  .1,  .7],
+    ['rai',        3.6, 3.0,  2.0, .73],
+    ['jeera',     -3.4, 3.8,  .7,  .71],
+  ];
+  for (let i = 0; i < fill.length; i++) {
+    const [k, x, z, rot, sc] = fill[i], g = new Group(), r = .85, high = 2.2;
+    g.position.set(x, 0, z); g.scale.setScalar(K * sc); g.rotation.y = rot;
+    sack(r, high).forEach((s) => g.add(place(new Mesh(s, cloth), k, 0, 0, 0)));
+    const h = heap(k, KIND[k], { x: 0, z: 0, y: high - .22, radius: r * .78, dome: .25, count: Math.min(KIND[k].n, 120), env: st.studio });
+    h.add.forEach((m) => g.add(m)); all.add(g); heaps.push([h, .15 + i * .03, .5 + i * .03]);
+    if (i % 8 === 7) await breathe();
+  }
   await breathe();
 
   // ---- two slotted-angle racks of groceries along the back
